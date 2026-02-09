@@ -2,9 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { ref, onValue } from 'firebase/database';
 import { db } from '../firebase';
 import { useAuth } from '../contexts/AuthContext';
-import { Users, UserCheck, Circle, Clock, MessageSquare, Search } from 'lucide-react';
+import { Users, UserCheck, Circle, Clock, MessageSquare, Search, UserPlus, Check, X } from 'lucide-react';
 
-const FriendsPage = ({ friendships, onlineUsers, onSelectPeer }) => {
+const FriendsPage = ({ friendships, onlineUsers, onSelectPeer, incomingRequests = {}, onAcceptRequest, onRejectRequest }) => {
   const { user } = useAuth();
   const [friendProfiles, setFriendProfiles] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
@@ -116,6 +116,54 @@ const FriendsPage = ({ friendships, onlineUsers, onSelectPeer }) => {
           ))}
         </div>
       </div>
+
+      {/* Incoming Friend Requests */}
+      {Object.keys(incomingRequests).length > 0 && (
+        <div className="mb-6">
+          <h3 className="text-sm font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-3 flex items-center">
+            <UserPlus size={14} className="mr-2" />
+            Friend Requests ({Object.keys(incomingRequests).length})
+          </h3>
+          <div className="space-y-2">
+            {Object.entries(incomingRequests).map(([fromId, req]) => (
+              <div
+                key={fromId}
+                className="flex items-center justify-between p-4 bg-emerald-50 dark:bg-emerald-900/20 rounded-2xl border border-emerald-200 dark:border-emerald-800 animate-in slide-in-from-top-2"
+              >
+                <div className="flex items-center space-x-3">
+                  {req.fromAvatar ? (
+                    <img src={req.fromAvatar} alt={req.fromName} className="w-10 h-10 rounded-full border-2 border-white dark:border-slate-700" />
+                  ) : (
+                    <div className="w-10 h-10 rounded-full bg-emerald-200 dark:bg-emerald-800 flex items-center justify-center text-emerald-700 dark:text-emerald-300 font-bold">
+                      {(req.fromName || '?')[0]}
+                    </div>
+                  )}
+                  <div>
+                    <p className="font-bold text-slate-800 dark:text-slate-100 text-sm">{req.fromName || 'Someone'}</p>
+                    <p className="text-xs text-slate-400">wants to be friends</p>
+                  </div>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <button
+                    onClick={() => onAcceptRequest(fromId)}
+                    className="p-2 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 transition-all"
+                    title="Accept"
+                  >
+                    <Check size={16} />
+                  </button>
+                  <button
+                    onClick={() => onRejectRequest(fromId)}
+                    className="p-2 bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400 rounded-xl hover:bg-rose-100 hover:text-rose-500 dark:hover:bg-rose-900/30 dark:hover:text-rose-400 transition-all"
+                    title="Decline"
+                  >
+                    <X size={16} />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Friends List */}
       {filteredFriends.length > 0 ? (

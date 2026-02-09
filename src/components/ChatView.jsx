@@ -184,9 +184,10 @@ const ChatView = ({
           {/* Friend Request Button */}
           <button 
             onClick={onFriendRequest} 
+            disabled={!!friendships[selectedPeer.id]}
             className={`p-2 rounded-xl transition-all ${
               friendships[selectedPeer.id] 
-                ? 'bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600' 
+                ? 'bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 cursor-default' 
                 : 'bg-slate-100 dark:bg-slate-700 text-slate-400 hover:text-emerald-600'
             }`}
             title={friendships[selectedPeer.id] ? "Already friends" : "Send friend request"}

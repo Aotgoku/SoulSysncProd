@@ -47,6 +47,7 @@ const AppContent = () => {
   
   // Social State
   const [friendships, setFriendships] = useState({});
+  const [incomingRequests, setIncomingRequests] = useState({});
   const [incomingCall, setIncomingCall] = useState(null);
   const [blockedUsers, setBlockedUsers] = useState({});
 
@@ -93,6 +94,12 @@ const AppContent = () => {
       setFriendships(snap.val() || {});
     });
 
+    // Listen for incoming friend requests
+    const requestsRef = ref(db, `friendRequests/${user.id}`);
+    const unsubRequests = onValue(requestsRef, (snap) => {
+      setIncomingRequests(snap.val() || {});
+    });
+
     // Listen for blocked users
     const blockedRef = ref(db, `blockedUsers/${user.id}`);
     const unsubBlocked = onValue(blockedRef, (snap) => {
@@ -112,6 +119,7 @@ const AppContent = () => {
 
     return () => {
       unsubFriends();
+      unsubRequests();
       unsubBlocked();
       unsubCalls();
     };
@@ -170,24 +178,49 @@ const AppContent = () => {
     });
   };
 
-  // Handle friend request
+  // Send friend request (from chat — one-directional)
   const handleFriendRequest = async () => {
     if (!selectedPeer || !user) return;
+    
+    // Already friends?
+    if (friendships[selectedPeer.id]) {
+      toast.info("You're already friends!");
+      return;
+    }
     
     const myId = user.id;
     const peerId = selectedPeer.id;
     
-    await set(ref(db, `friendRequests/${peerId}/${myId}`), true);
+    // Write to THEIR incoming requests
+    await set(ref(db, `friendRequests/${peerId}/${myId}`), {
+      fromName: user.name,
+      fromAvatar: user.avatar,
+      timestamp: Date.now(),
+      status: 'pending'
+    });
     
-    onValue(ref(db, `friendRequests/${myId}/${peerId}`), async (snap) => {
-      if (snap.exists()) {
-        await set(ref(db, `friendships/${myId}/${peerId}`), true);
-        await set(ref(db, `friendships/${peerId}/${myId}`), true);
-        toast.success("Mutual match! You are now friends. 🎉");
-      } else {
-        toast.success("Request sent! Once they also request you, you'll be friends.");
-      }
-    }, { onlyOnce: true });
+    toast.success("Friend request sent!");
+  };
+
+  // Accept a friend request
+  const acceptFriendRequest = async (fromId) => {
+    if (!user) return;
+    const myId = user.id;
+    
+    // Create mutual friendship
+    await set(ref(db, `friendships/${myId}/${fromId}`), true);
+    await set(ref(db, `friendships/${fromId}/${myId}`), true);
+    
+    // Remove the request
+    await remove(ref(db, `friendRequests/${myId}/${fromId}`));
+    
+    toast.success("Friend request accepted! 🎉");
+  };
+
+  // Reject a friend request (silent — sender won't know)
+  const rejectFriendRequest = async (fromId) => {
+    if (!user) return;
+    await remove(ref(db, `friendRequests/${user.id}/${fromId}`));
   };
 
   // Initiate call
@@ -264,7 +297,7 @@ const AppContent = () => {
       <OfflineBanner />
 
       {/* Sidebar */}
-      <Sidebar currentView={view} onNavigate={handleNavigate} />
+      <Sidebar currentView={view} onNavigate={handleNavigate} requestCount={Object.keys(incomingRequests).length} />
 
       {/* Main Content */}
       <main className="flex-1 flex flex-col relative overflow-hidden">
@@ -318,6 +351,9 @@ const AppContent = () => {
               friendships={friendships}
               onlineUsers={onlineUsers}
               onSelectPeer={handleSelectPeer}
+              incomingRequests={incomingRequests}
+              onAcceptRequest={acceptFriendRequest}
+              onRejectRequest={rejectFriendRequest}
             />
           )}
 
@@ -328,7 +364,7 @@ const AppContent = () => {
       </main>
 
       {/* Mobile Bottom Navigation */}
-      <MobileNav currentView={view} onNavigate={handleNavigate} />
+      <MobileNav currentView={view} onNavigate={handleNavigate} requestCount={Object.keys(incomingRequests).length} />
 
       {/* Incoming Call Modal */}
       <IncomingCallModal

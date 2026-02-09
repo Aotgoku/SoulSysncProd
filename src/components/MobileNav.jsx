@@ -1,11 +1,11 @@
 import React from 'react';
 import { Users, Bot, MessageSquare, ShieldCheck, UserCheck, Settings } from 'lucide-react';
 
-const MobileNav = ({ currentView, onNavigate }) => {
+const MobileNav = ({ currentView, onNavigate, requestCount = 0 }) => {
   const navItems = [
     { icon: Users, label: 'Discover', id: 'dashboard' },
     { icon: Bot, label: 'AI', id: 'ai-buddy' },
-    { icon: UserCheck, label: 'Friends', id: 'friends' },
+    { icon: UserCheck, label: 'Friends', id: 'friends', badge: requestCount },
     { icon: ShieldCheck, label: 'Safety', id: 'safety' },
     { icon: Settings, label: 'Settings', id: 'settings' },
   ];
@@ -21,7 +21,7 @@ const MobileNav = ({ currentView, onNavigate }) => {
             <button
               key={item.id}
               onClick={() => onNavigate(item.id)}
-              className={`flex flex-col items-center justify-center py-2 px-3 rounded-xl transition-all min-w-[56px] ${
+              className={`flex flex-col items-center justify-center py-2 px-3 rounded-xl transition-all min-w-[56px] relative ${
                 isActive
                   ? 'text-emerald-600 dark:text-emerald-400'
                   : 'text-slate-400 dark:text-slate-500'
@@ -32,6 +32,11 @@ const MobileNav = ({ currentView, onNavigate }) => {
                 className={isActive ? 'drop-shadow-sm' : ''}
                 strokeWidth={isActive ? 2.5 : 2}
               />
+              {item.badge > 0 && (
+                <span className="absolute -top-1 -right-1 w-4 h-4 bg-rose-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center">
+                  {item.badge > 9 ? '9+' : item.badge}
+                </span>
+              )}
               <span className={`text-[10px] mt-0.5 font-semibold ${
                 isActive ? 'text-emerald-600 dark:text-emerald-400' : ''
               }`}>

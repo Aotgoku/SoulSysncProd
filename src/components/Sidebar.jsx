@@ -3,19 +3,24 @@ import { Heart, Users, Bot, MessageSquare, ShieldCheck, Settings, Moon, Sun, Use
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 
-const SidebarItem = ({ icon: Icon, label, path, active, onClick }) => (
+const SidebarItem = ({ icon: Icon, label, path, active, onClick, badge }) => (
   <button
     onClick={onClick}
-    className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition-all ${
+    className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition-all relative ${
       active ? 'bg-emerald-600 text-white shadow-lg' : 'text-slate-600 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-slate-700'
     }`}
   >
     <Icon size={20} />
     <span className="font-medium text-sm">{label}</span>
+    {badge > 0 && (
+      <span className="ml-auto w-5 h-5 bg-rose-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+        {badge > 9 ? '9+' : badge}
+      </span>
+    )}
   </button>
 );
 
-const Sidebar = ({ currentView, onNavigate }) => {
+const Sidebar = ({ currentView, onNavigate, requestCount = 0 }) => {
   const { user } = useAuth();
   const { darkMode, toggleDarkMode } = useTheme();
 
@@ -24,7 +29,7 @@ const Sidebar = ({ currentView, onNavigate }) => {
   const navItems = [
     { icon: Users, label: 'Peer Discovery', id: 'dashboard' },
     { icon: Bot, label: 'AI Support', id: 'ai-buddy' },
-    { icon: UserCheck, label: 'Friends', id: 'friends' },
+    { icon: UserCheck, label: 'Friends', id: 'friends', badge: requestCount },
     { icon: MessageSquare, label: 'Conversations', id: 'chat' },
     { icon: ShieldCheck, label: 'Safety Center', id: 'safety' },
     { icon: Settings, label: 'Profile & Identity', id: 'settings' },
@@ -47,7 +52,8 @@ const Sidebar = ({ currentView, onNavigate }) => {
           <SidebarItem 
             key={item.id}
             icon={item.icon} 
-            label={item.label} 
+            label={item.label}
+            badge={item.badge}
             active={currentView === item.id || (item.id === 'dashboard' && currentView === 'matches') || (item.id === 'friends' && currentView === 'friends')}
             onClick={() => onNavigate(item.id)}
           />
