@@ -1,8 +1,8 @@
 import React from 'react';
-import { Camera, Moon, Sun } from 'lucide-react';
+import { Moon, Sun } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
-import { INTEREST_TAGS } from '../config/constants';
+import { INTEREST_TAGS, AVATARS } from '../config/constants';
 
 const SettingsPage = ({ onNavigate }) => {
   const { user, updateProfile, signOut, saveUserProfile } = useAuth();
@@ -26,12 +26,6 @@ const SettingsPage = ({ onNavigate }) => {
               className="w-16 h-16 md:w-24 md:h-24 rounded-2xl md:rounded-3xl object-cover border-4 border-emerald-50 shadow-lg" 
               alt="Profile" 
             />
-            <button 
-              className="absolute -bottom-2 -right-2 bg-emerald-600 text-white p-2 rounded-xl shadow-lg hover:scale-110 transition-transform"
-              title="Change photo (coming soon)"
-            >
-              <Camera size={16} />
-            </button>
           </div>
           <div>
             <h3 className="text-xl md:text-3xl font-black text-slate-800 dark:text-slate-100 tracking-tight">{user.name}</h3>
@@ -41,6 +35,28 @@ const SettingsPage = ({ onNavigate }) => {
         
         {/* Settings Form */}
         <div className="space-y-8 relative z-10">
+          {/* Avatar Selection */}
+          <div>
+            <label className="block text-xs font-black text-slate-400 uppercase tracking-widest mb-3">
+              Choose Avatar
+            </label>
+            <div className="grid grid-cols-4 sm:grid-cols-6 gap-3">
+              {AVATARS.map((av, i) => (
+                <button
+                  key={i}
+                  onClick={() => updateProfile({ avatar: av })}
+                  className={`w-full aspect-square rounded-2xl border-3 transition-all overflow-hidden ${
+                    user.avatar === av 
+                      ? 'border-emerald-500 ring-2 ring-emerald-500/30 scale-105' 
+                      : 'border-slate-200 dark:border-slate-600 hover:border-emerald-300'
+                  }`}
+                >
+                  <img src={av} alt={`Avatar ${i + 1}`} className="w-full h-full object-cover" />
+                </button>
+              ))}
+            </div>
+          </div>
+
           {/* Display Name */}
           <div>
             <label className="block text-xs font-black text-slate-400 uppercase tracking-widest mb-3">

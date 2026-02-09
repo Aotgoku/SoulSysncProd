@@ -23,13 +23,20 @@ export const INTEREST_TAGS = [
   'Academic Pressure'
 ];
 
+// Anonymous illustrated avatars (DiceBear Bottts style — fun, non-identifying)
 export const AVATARS = [
-  'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&h=100&fit=crop',
-  'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop',
-  'https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=100&h=100&fit=crop',
-  'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=100&h=100&fit=crop',
-  'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop',
-  'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&h=100&fit=crop'
+  'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=soul1&backgroundColor=b6e3f4',
+  'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=soul2&backgroundColor=c0aede',
+  'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=soul3&backgroundColor=d1d4f9',
+  'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=soul4&backgroundColor=ffd5dc',
+  'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=soul5&backgroundColor=ffdfbf',
+  'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=soul6&backgroundColor=c1f4c5',
+  'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=soul7&backgroundColor=f4d9b0',
+  'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=soul8&backgroundColor=b8d4e3',
+  'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=soul9&backgroundColor=e8d5f5',
+  'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=soul10&backgroundColor=d4f0e7',
+  'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=soul11&backgroundColor=f9e2ae',
+  'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=soul12&backgroundColor=ffc6c6',
 ];
 
 // Emergency resources

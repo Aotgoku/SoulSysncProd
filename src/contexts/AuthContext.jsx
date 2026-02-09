@@ -69,11 +69,13 @@ export const AuthProvider = ({ children }) => {
             }
           } else {
             // User exists in Auth but not in DB (fresh Google user)
+            // IMPORTANT: Override Google photo with anonymous avatar for privacy
+            const randomAvatar = AVATARS[Math.floor(Math.random() * AVATARS.length)];
             const newUser = {
               id: fbUser.uid,
               name: fbUser.displayName || "User",
               email: fbUser.email,
-              avatar: fbUser.photoURL || AVATARS[0],
+              avatar: randomAvatar,
               gender: 'Not Specified',
               background: '',
               interests: [],
