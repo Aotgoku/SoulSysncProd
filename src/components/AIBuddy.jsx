@@ -14,6 +14,8 @@ const AIBuddy = () => {
   const [isSpeaking, setIsSpeaking] = useState(false);
   
   const messagesEndRef = useRef(null);
+  const audioRef = useRef(null); // Single audio instance to prevent overlaps
+  const recognitionRef = useRef(null); // Track speech recognition instance
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -23,9 +25,39 @@ const AIBuddy = () => {
     scrollToBottom();
   }, [aiChat]);
 
-  // Text-to-Speech using Gemini
+  // Cleanup audio on unmount
+  useEffect(() => {
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
+      }
+      if (recognitionRef.current) {
+        recognitionRef.current.abort();
+        recognitionRef.current = null;
+      }
+    };
+  }, []);
+
+  // Text-to-Speech using Gemini — single audio instance, no overlaps
   const speakResponse = async (text) => {
     if (!isVoiceMode) return;
+    
+    // Stop any currently playing audio first
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.onended = null;
+      if (audioRef.current._blobUrl) URL.revokeObjectURL(audioRef.current._blobUrl);
+      audioRef.current = null;
+    }
+    
+    // Stop mic listening while bot speaks (prevents picking up bot's voice)
+    if (recognitionRef.current) {
+      recognitionRef.current.abort();
+      recognitionRef.current = null;
+      setIsListening(false);
+    }
+    
     setIsSpeaking(true);
     
     try {
@@ -59,9 +91,17 @@ const AIBuddy = () => {
         const wavBlob = pcmToWav(bytes, sampleRate);
         const blobUrl = URL.createObjectURL(wavBlob);
         const audio = new Audio(blobUrl);
+        audio._blobUrl = blobUrl; // Track for cleanup
+        audioRef.current = audio;
         audio.onended = () => {
           setIsSpeaking(false);
-          URL.revokeObjectURL(blobUrl); // Prevent memory leak
+          URL.revokeObjectURL(blobUrl);
+          if (audioRef.current === audio) audioRef.current = null;
+        };
+        audio.onerror = () => {
+          setIsSpeaking(false);
+          URL.revokeObjectURL(blobUrl);
+          if (audioRef.current === audio) audioRef.current = null;
         };
         await audio.play();
       }
@@ -73,16 +113,28 @@ const AIBuddy = () => {
 
   // Speech-to-Text using Web Speech API
   const startListening = () => {
+    // Don't listen while bot is speaking (prevents echo)
+    if (isSpeaking) return;
+    
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
-      alert("Speech recognition is not supported in this browser. Please use Chrome.");
-      return;
+      setIsVoiceMode(false);
+      return; // Silently disable - button already shows unsupported state
+    }
+    
+    // Stop existing recognition if any
+    if (recognitionRef.current) {
+      recognitionRef.current.abort();
     }
     
     const recognition = new SpeechRecognition();
+    recognitionRef.current = recognition;
     recognition.lang = 'en-US';
     recognition.onstart = () => setIsListening(true);
-    recognition.onend = () => setIsListening(false);
+    recognition.onend = () => {
+      setIsListening(false);
+      if (recognitionRef.current === recognition) recognitionRef.current = null;
+    };
     recognition.onresult = (event) => {
       const transcript = event.results[0][0].transcript;
       setAiInput(transcript);
@@ -91,6 +143,7 @@ const AIBuddy = () => {
     recognition.onerror = (event) => {
       console.error("Speech recognition error:", event.error);
       setIsListening(false);
+      if (recognitionRef.current === recognition) recognitionRef.current = null;
     };
     recognition.start();
   };
@@ -217,11 +270,18 @@ const AIBuddy = () => {
         <div className="flex items-center space-x-3">
           <button 
             onClick={startListening} 
-            disabled={isListening} 
+            disabled={isListening || isSpeaking} 
+            title={
+              isSpeaking ? "Wait for AI to finish speaking" :
+              !(window.SpeechRecognition || window.webkitSpeechRecognition) ? "Voice not supported in this browser" :
+              "Tap to speak"
+            }
             className={`p-4 rounded-2xl transition-all shadow-lg ${
               isListening 
                 ? 'bg-rose-500 text-white animate-pulse' 
-                : 'bg-emerald-50 text-emerald-600 hover:bg-emerald-100'
+                : isSpeaking
+                  ? 'bg-slate-200 text-slate-400 cursor-not-allowed'
+                  : 'bg-emerald-50 text-emerald-600 hover:bg-emerald-100'
             }`}
           >
             <Mic size={24} />
