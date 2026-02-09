@@ -1,17 +1,24 @@
 import React from 'react';
 import { Heart } from 'lucide-react';
 
-// Full page loading spinner
-export const FullPageLoader = ({ message = "Loading..." }) => {
+// Full page splash screen (branded, no "loading" text)
+export const FullPageLoader = ({ message }) => {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex flex-col items-center justify-center">
-      <div className="relative">
-        <div className="w-16 h-16 border-4 border-emerald-200 dark:border-emerald-800 rounded-full animate-spin border-t-emerald-600"></div>
-        <div className="absolute inset-0 flex items-center justify-center">
-          <Heart size={24} className="text-emerald-600" fill="currentColor" />
+      <div className="flex flex-col items-center animate-in fade-in zoom-in duration-500">
+        <div className="bg-emerald-600 p-5 rounded-3xl shadow-2xl text-white mb-6">
+          <Heart size={40} fill="currentColor" />
+        </div>
+        <h1 className="text-3xl font-black text-slate-800 dark:text-slate-100 tracking-tight mb-2">SoulSync</h1>
+        <p className="text-slate-400 dark:text-slate-500 text-sm font-medium">
+          {message || 'Peer support for your mental health journey'}
+        </p>
+        <div className="mt-8 flex space-x-1.5">
+          <div className="w-2 h-2 bg-emerald-500 rounded-full animate-bounce" />
+          <div className="w-2 h-2 bg-emerald-500 rounded-full animate-bounce [animation-delay:0.15s]" />
+          <div className="w-2 h-2 bg-emerald-500 rounded-full animate-bounce [animation-delay:0.3s]" />
         </div>
       </div>
-      <p className="mt-4 text-slate-500 font-medium">{message}</p>
     </div>
   );
 };

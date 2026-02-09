@@ -34,7 +34,13 @@ export const AuthProvider = ({ children }) => {
 
   // 🔥 FIX: Restore session on page refresh using onAuthStateChanged
   useEffect(() => {
+    // Safety timeout — if auth takes too long, show landing page
+    const timeout = setTimeout(() => {
+      setAuthState(prev => prev === 'loading' ? 'landing' : prev);
+    }, 4000);
+
     const unsubscribe = onAuthStateChanged(auth, async (fbUser) => {
+      clearTimeout(timeout);
       if (fbUser) {
         // User is signed in — restore from Firebase
         try {
@@ -89,7 +95,10 @@ export const AuthProvider = ({ children }) => {
       }
     });
 
-    return () => unsubscribe();
+    return () => {
+      clearTimeout(timeout);
+      unsubscribe();
+    };
   }, []);
 
   // Handle Google Login

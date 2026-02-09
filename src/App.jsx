@@ -246,7 +246,7 @@ const AppContent = () => {
 
   // Render based on auth state
   if (authState === 'loading') {
-    return <FullPageLoader message="Restoring your session..." />;
+    return <FullPageLoader />;
   }
 
   if (authState === 'landing') {
