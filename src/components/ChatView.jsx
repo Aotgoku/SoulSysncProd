@@ -181,7 +181,7 @@ const ChatView = ({
             onBlockClick={() => setShowBlockModal(true)}
           />
 
-          {/* Friend Request Button */}}
+          {/* Friend Request Button */}
           <button 
             onClick={onFriendRequest} 
             disabled={!!friendships[selectedPeer.id]}
