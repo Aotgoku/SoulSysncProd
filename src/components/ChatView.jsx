@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { UserPlus, CheckCircle2, Mic, EyeOff, Send, Check, CheckCheck, Search, X } from 'lucide-react';
+import { UserPlus, CheckCircle2, EyeOff, Send, Check, CheckCheck, Search, X } from 'lucide-react';
 import { ref, onValue, set, update, push } from 'firebase/database';
 import { db } from '../firebase';
 import { useAuth } from '../contexts/AuthContext';
@@ -181,7 +181,7 @@ const ChatView = ({
             onBlockClick={() => setShowBlockModal(true)}
           />
 
-          {/* Friend Request Button */}
+          {/* Friend Request Button */}}
           <button 
             onClick={onFriendRequest} 
             disabled={!!friendships[selectedPeer.id]}
@@ -193,15 +193,6 @@ const ChatView = ({
             title={friendships[selectedPeer.id] ? "Already friends" : "Send friend request"}
           >
             {friendships[selectedPeer.id] ? <CheckCircle2 size={20}/> : <UserPlus size={20} />}
-          </button>
-          
-          {/* Call Button */}
-          <button 
-            onClick={onInitiateCall} 
-            className="p-2 bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-xl hover:bg-blue-100 dark:hover:bg-blue-900/50"
-            title="Voice call"
-          >
-            <Mic size={20} />
           </button>
 
           {/* Panic Exit */}
