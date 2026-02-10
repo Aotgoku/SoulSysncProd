@@ -143,7 +143,7 @@ const AppContent = () => {
   // Find a match based on interests
   const findMatch = () => {
     if (!user || onlineUsers.length === 0) {
-      toast.info("No one is online right now 😕");
+      toast.info("No one available right now. Try again soon?");
       return;
     }
 
@@ -272,7 +272,7 @@ const AppContent = () => {
       timestamp: Date.now()
     });
     
-    toast.success("Chat request sent! ✨");
+    toast.success("Your message is on its way ✨");
     setView('dashboard'); // Return to dashboard
   };
 

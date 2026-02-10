@@ -60,7 +60,7 @@ const MatchesList = ({
                 onClick={() => onSendChatRequest(peer)}
                 className="w-full bg-slate-900 text-white py-2 rounded-xl font-bold hover:bg-slate-800 transition-colors"
               >
-                Connect Now
+                Start a Conversation
               </button>
             </div>
           ))

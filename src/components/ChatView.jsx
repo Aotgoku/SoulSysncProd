@@ -154,8 +154,7 @@ const ChatView = ({
             <h4 className="font-bold text-slate-800 dark:text-slate-100 leading-none text-sm md:text-base truncate">{selectedPeer.name}</h4>
             <span className="text-[10px] text-green-500 font-bold uppercase flex items-center mt-1">
               <span className="w-1.5 h-1.5 bg-green-500 rounded-full mr-1 animate-pulse"></span>
-              <span className="hidden sm:inline">Secure Peer Session</span>
-              <span className="sm:hidden">Online</span>
+              Online
             </span>
           </div>
         </div>
@@ -195,13 +194,13 @@ const ChatView = ({
             {friendships[selectedPeer.id] ? <CheckCircle2 size={20}/> : <UserPlus size={20} />}
           </button>
 
-          {/* Panic Exit */}
+          {/* Leave Safely */}
           <button 
             onClick={onExit} 
             className="flex items-center space-x-1 md:space-x-2 px-2 py-2 md:px-4 bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400 rounded-xl font-black text-[10px] uppercase hover:bg-rose-100 dark:hover:bg-rose-900/50 transition-colors"
             title="Exit chat"
           >
-            <EyeOff size={14}/> <span className="hidden sm:inline">Panic Exit</span>
+            <EyeOff size={14}/> <span className="hidden sm:inline">Leave Safely</span>
           </button>
         </div>
       </div>

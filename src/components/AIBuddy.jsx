@@ -5,7 +5,7 @@ import { pcmToWav } from '../utils/helpers';
 
 const AIBuddy = () => {
   const [aiChat, setAiChat] = useState([
-    { role: 'bot', text: 'Hello. I am your SoulSync Health AI. How are you feeling today?' }
+    { role: 'bot', text: 'I'm here to listen.' }
   ]);
   const [aiInput, setAiInput] = useState('');
   const [isAiLoading, setIsAiLoading] = useState(false);

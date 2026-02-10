@@ -20,6 +20,7 @@ const Header = ({ title, onlineCount, onEmergencyClick }) => {
       <button 
         onClick={onEmergencyClick}
         className="bg-rose-50 text-rose-700 px-3 py-1 rounded-full text-[10px] font-black uppercase flex items-center tracking-wider animate-pulse cursor-pointer hover:bg-rose-100 transition-colors"
+        title="I need help"
       >
         <ShieldAlert size={14} className="mr-1" /> 
         EMERGENCY HELP
