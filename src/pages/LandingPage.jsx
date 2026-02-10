@@ -45,7 +45,7 @@ const LandingPage = () => {
             className="w-full bg-slate-900 text-white py-4 rounded-2xl font-bold hover:bg-slate-800 transition-all shadow-lg flex items-center justify-center space-x-2 disabled:opacity-50"
           >
             <Users size={18} />
-            <span>{loading ? 'Loading...' : 'Continue as Guest'}</span>
+            <span>{loading ? 'Loading...' : 'Continue Anonymously'}</span>
           </button>
         </div>
       </div>

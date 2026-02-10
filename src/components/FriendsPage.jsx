@@ -4,11 +4,12 @@ import { db } from '../firebase';
 import { useAuth } from '../contexts/AuthContext';
 import { Users, UserCheck, Circle, Clock, MessageSquare, Search, UserPlus, Check, X } from 'lucide-react';
 
-const FriendsPage = ({ friendships, onlineUsers, onSelectPeer, incomingRequests = {}, onAcceptRequest, onRejectRequest }) => {
+const FriendsPage = ({ friendships, onlineUsers, onSelectPeer, incomingRequests = {}, onAcceptRequest, onRejectRequest, onRemoveFriend }) => {
   const { user } = useAuth();
   const [friendProfiles, setFriendProfiles] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [filter, setFilter] = useState('all'); // all, online, offline
+  const [confirmRemove, setConfirmRemove] = useState(null); // { id, name }
 
   // Fetch friend profiles from Firebase
   useEffect(() => {
@@ -245,6 +246,16 @@ const FriendsPage = ({ friendships, onlineUsers, onSelectPeer, incomingRequests 
                   <MessageSquare size={14} />
                   <span>Chat</span>
                 </button>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setConfirmRemove({ id: friend.id, name: friend.name });
+                  }}
+                  className="p-2 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/30 rounded-lg transition-colors"
+                  title="Remove friend"
+                >
+                  <X size={18} />
+                </button>
               </div>
             </div>
           ))}
@@ -274,6 +285,37 @@ const FriendsPage = ({ friendships, onlineUsers, onSelectPeer, incomingRequests 
               : 'Try adjusting your search or filter.'
             }
           </p>
+        </div>
+      )}
+
+      {/* Remove Friend Confirmation Modal */}
+      {confirmRemove && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white dark:bg-slate-800 rounded-2xl p-6 max-w-sm w-full shadow-2xl">
+            <h3 className="text-xl font-bold text-slate-800 dark:text-slate-100 mb-3">
+              Remove Friend?
+            </h3>
+            <p className="text-slate-600 dark:text-slate-400 mb-6">
+              Are you sure you want to remove <strong>{confirmRemove.name}</strong> from your friends list?
+            </p>
+            <div className="flex gap-3">
+              <button
+                onClick={() => {
+                  onRemoveFriend(confirmRemove.id);
+                  setConfirmRemove(null);
+                }}
+                className="flex-1 py-3 bg-rose-600 text-white rounded-xl font-bold hover:bg-rose-700"
+              >
+                Remove
+              </button>
+              <button
+                onClick={() => setConfirmRemove(null)}
+                className="flex-1 py-3 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-xl font-bold hover:bg-slate-300 dark:hover:bg-slate-600"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

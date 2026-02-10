@@ -5,7 +5,7 @@ import { CardSkeleton, EmptyState } from './LoadingStates';
 const MatchesList = ({ 
   onlineUsers, 
   onlineCount, 
-  onSelectPeer, 
+  onSendChatRequest, 
   onCancel,
   onFindMatch,
   isLoading = false
@@ -57,7 +57,7 @@ const MatchesList = ({
                 {peer.interests?.join(", ") || "No interests listed"}
               </p>
               <button
-                onClick={() => onSelectPeer(peer)}
+                onClick={() => onSendChatRequest(peer)}
                 className="w-full bg-slate-900 text-white py-2 rounded-xl font-bold hover:bg-slate-800 transition-colors"
               >
                 Connect Now

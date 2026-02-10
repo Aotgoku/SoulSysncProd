@@ -44,6 +44,14 @@
         }
       }
     },
+    "chatRequests": {
+      "$uid": {
+        "$fromUid": {
+          ".read": "$uid === auth.uid || $fromUid === auth.uid",
+          ".write": "auth != null && ($fromUid === auth.uid || $uid === auth.uid)"
+        }
+      }
+    },
     "friendships": {
       "$uid": {
         ".read": "$uid === auth.uid",

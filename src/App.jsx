@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ref, onValue, set, remove } from 'firebase/database';
+import { ref, onValue, set, remove, get } from 'firebase/database';
 import { db } from './firebase';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { ThemeProvider } from './contexts/ThemeContext';
@@ -50,6 +50,7 @@ const AppContent = () => {
   const [incomingRequests, setIncomingRequests] = useState({});
   const [incomingCall, setIncomingCall] = useState(null);
   const [blockedUsers, setBlockedUsers] = useState({});
+  const [incomingChatRequests, setIncomingChatRequests] = useState({});
 
   // Listen for online users
   useEffect(() => {
@@ -117,11 +118,25 @@ const AppContent = () => {
       }
     });
 
+    // Listen for incoming chat requests
+    const chatRequestsRef = ref(db, `chatRequests/${user.id}`);
+    const unsubChatRequests = onValue(chatRequestsRef, (snap) => {
+      const requests = snap.val() || {};
+      setIncomingChatRequests(requests);
+      
+      // Show toast for new requests
+      const requestCount = Object.keys(requests).length;
+      if (requestCount > 0) {
+        toast.info(`Someone wants to chat! 💬`);
+      }
+    });
+
     return () => {
       unsubFriends();
       unsubRequests();
       unsubBlocked();
       unsubCalls();
+      unsubChatRequests();
     };
   }, [user?.id]);
 
@@ -221,6 +236,113 @@ const AppContent = () => {
   const rejectFriendRequest = async (fromId) => {
     if (!user) return;
     await remove(ref(db, `friendRequests/${user.id}/${fromId}`));
+  };
+
+  // Remove friend (mutual unfriend)
+  const removeFriend = async (friendId) => {
+    if (!user) return;
+    const myId = user.id;
+    
+    // Remove mutual friendship
+    await remove(ref(db, `friendships/${myId}/${friendId}`));
+    await remove(ref(db, `friendships/${friendId}/${myId}`));
+    
+    toast.success("Friend removed");
+  };
+
+  // Send chat request
+  const sendChatRequest = async (peer) => {
+    if (!user || !peer) return;
+    
+    // Don't send to blocked users
+    if (blockedUsers[peer.id]) {
+      toast.error("Cannot chat with blocked users");
+      return;
+    }
+    
+    const myId = user.id;
+    const peerId = peer.id;
+    
+    // Write to THEIR incoming chat requests
+    await set(ref(db, `chatRequests/${peerId}/${myId}`), {
+      fromName: user.name,
+      fromAvatar: user.avatar,
+      sharedInterests: peer.interests?.filter(tag => user.interests.includes(tag)) || [],
+      icebreaker: getRandomIcebreaker(ICEBREAKERS),
+      timestamp: Date.now()
+    });
+    
+    toast.success("Chat request sent! ✨");
+    setView('dashboard'); // Return to dashboard
+  };
+
+  // Accept chat request
+  const acceptChatRequest = async (fromId) => {
+    if (!user) return;
+    
+    // Get the request data before removing it
+    const requestData = incomingChatRequests[fromId];
+    if (!requestData) return;
+    
+    // If this is an accepted request (sender waiting), just open chat
+    if (requestData.accepted) {
+      // Remove the acceptance notification
+      await remove(ref(db, `chatRequests/${user.id}/${fromId}`));
+      
+      // Fetch peer and open chat
+      const peerSnap = await get(ref(db, `users/${fromId}`));
+      if (peerSnap.exists()) {
+        const peerData = peerSnap.val();
+        const peer = {
+          id: fromId,
+          name: peerData.name || requestData.fromName,
+          avatar: peerData.avatar || requestData.fromAvatar,
+          interests: peerData.interests || [],
+          online: peerData.online || false
+        };
+        
+        setSelectedPeer(peer);
+        setIcebreaker(requestData.icebreaker || getRandomIcebreaker(ICEBREAKERS));
+        setView('chat');
+      }
+      return;
+    }
+    
+    // Otherwise, this is a new incoming request - accept it
+    // Remove my incoming request
+    await remove(ref(db, `chatRequests/${user.id}/${fromId}`));
+    
+    // Write acceptance notification to sender
+    await set(ref(db, `chatRequests/${fromId}/${user.id}`), {
+      fromName: user.name,
+      fromAvatar: user.avatar,
+      icebreaker: requestData.icebreaker,
+      accepted: true,
+      timestamp: Date.now()
+    });
+    
+    // Fetch the peer's full profile and open chat
+    const peerSnap = await get(ref(db, `users/${fromId}`));
+    if (peerSnap.exists()) {
+      const peerData = peerSnap.val();
+      const peer = {
+        id: fromId,
+        name: peerData.name || requestData.fromName,
+        avatar: peerData.avatar || requestData.fromAvatar,
+        interests: peerData.interests || [],
+        online: peerData.online || false
+      };
+      
+      setSelectedPeer(peer);
+      setIcebreaker(requestData.icebreaker || getRandomIcebreaker(ICEBREAKERS));
+      setView('chat');
+    }
+  };
+
+  // Decline chat request
+  const declineChatRequest = async (fromId) => {
+    if (!user) return;
+    await remove(ref(db, `chatRequests/${user.id}/${fromId}`));
   };
 
   // Initiate call
@@ -327,7 +449,7 @@ const AppContent = () => {
             <MatchesList
               onlineUsers={onlineUsers}
               onlineCount={onlineCount}
-              onSelectPeer={handleSelectPeer}
+              onSendChatRequest={sendChatRequest}
               onCancel={() => setView('dashboard')}
               onFindMatch={findMatch}
             />
@@ -354,6 +476,7 @@ const AppContent = () => {
               incomingRequests={incomingRequests}
               onAcceptRequest={acceptFriendRequest}
               onRejectRequest={rejectFriendRequest}
+              onRemoveFriend={removeFriend}
             />
           )}
 
@@ -372,6 +495,87 @@ const AppContent = () => {
         onAccept={acceptCall}
         onDecline={endCall}
       />
+
+      {/* Incoming Chat Request Modal */}
+      {Object.keys(incomingChatRequests).length > 0 && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white dark:bg-slate-800 rounded-2xl p-6 max-w-md w-full shadow-2xl animate-in zoom-in-95">
+            {Object.entries(incomingChatRequests).slice(0, 1).map(([fromId, request]) => (
+              <div key={fromId}>
+                {request.accepted ? (
+                  // Accepted request - sender is waiting
+                  <>
+                    <h3 className="text-xl font-bold text-slate-800 dark:text-slate-100 mb-3">
+                      🎉 Request Accepted!
+                    </h3>
+                    <div className="flex items-center space-x-3 mb-4">
+                      <img 
+                        src={request.fromAvatar} 
+                        className="w-12 h-12 rounded-xl" 
+                        alt={request.fromName}
+                      />
+                      <div>
+                        <p className="font-bold text-slate-800 dark:text-slate-100">{request.fromName}</p>
+                        <p className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">accepted your chat request</p>
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => acceptChatRequest(fromId)}
+                      className="w-full py-3 bg-emerald-600 text-white rounded-xl font-bold hover:bg-emerald-700 transition-colors"
+                    >
+                      Start Chat
+                    </button>
+                  </>
+                ) : (
+                  // New incoming request
+                  <>
+                    <h3 className="text-xl font-bold text-slate-800 dark:text-slate-100 mb-3">
+                      💬 Chat Request
+                    </h3>
+                    <div className="flex items-center space-x-3 mb-4">
+                      <img 
+                        src={request.fromAvatar} 
+                        className="w-12 h-12 rounded-xl" 
+                        alt={request.fromName}
+                      />
+                      <div>
+                        <p className="font-bold text-slate-800 dark:text-slate-100">{request.fromName}</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">wants to chat with you</p>
+                      </div>
+                    </div>
+                    {request.sharedInterests?.length > 0 && (
+                      <div className="mb-4">
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mb-2">Shared interests:</p>
+                        <div className="flex flex-wrap gap-1">
+                          {request.sharedInterests.map(tag => (
+                            <span key={tag} className="px-2 py-1 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 rounded-full text-xs font-medium">
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    <div className="flex gap-3">
+                      <button
+                        onClick={() => acceptChatRequest(fromId)}
+                        className="flex-1 py-3 bg-emerald-600 text-white rounded-xl font-bold hover:bg-emerald-700 transition-colors"
+                      >
+                        Accept
+                      </button>
+                      <button
+                        onClick={() => declineChatRequest(fromId)}
+                        className="flex-1 py-3 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-xl font-bold hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors"
+                      >
+                        Decline
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* PWA Install Prompt */}
       <InstallPrompt />
