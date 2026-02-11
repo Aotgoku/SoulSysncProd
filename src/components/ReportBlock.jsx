@@ -64,7 +64,7 @@ export const ReportModal = ({ peer, isOpen, onClose }) => {
             <div className="bg-emerald-100 dark:bg-emerald-900/40 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
               <CheckCircle size={32} className="text-teal-600 dark:text-teal-400" />
             </div>
-            <h3 className="text-xl font-black text-slate-800 dark:text-slate-100 mb-2">Report Submitted</h3>
+            <h3 className="text-xl font-bold text-slate-800 dark:text-slate-100 mb-2">Report Submitted</h3>
             <p className="text-slate-500 dark:text-slate-400 text-sm mb-6">
               Thank you for helping keep SoulSync safe. Our team will review this report.
             </p>
@@ -84,7 +84,7 @@ export const ReportModal = ({ peer, isOpen, onClose }) => {
                   <Flag size={20} className="text-rose-600 dark:text-rose-400" />
                 </div>
                 <div>
-                  <h3 className="font-black text-slate-800 dark:text-slate-100">Report User</h3>
+                  <h3 className="font-bold text-slate-800 dark:text-slate-100">Report User</h3>
                   <p className="text-xs text-slate-400">Reporting: {peer.name}</p>
                 </div>
               </div>
@@ -95,7 +95,7 @@ export const ReportModal = ({ peer, isOpen, onClose }) => {
 
             {/* Reason Selection */}
             <div className="space-y-2 mb-4">
-              <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">
+              <p className="text-xs font-bold text-slate-400 mb-3">
                 Select a reason
               </p>
               {REPORT_REASONS.map(reason => (
@@ -176,7 +176,7 @@ export const BlockModal = ({ peer, isOpen, onClose, onBlock }) => {
         <div className="bg-rose-100 dark:bg-rose-900/40 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
           <Ban size={32} className="text-rose-600 dark:text-rose-400" />
         </div>
-        <h3 className="text-xl font-black text-slate-800 dark:text-slate-100 mb-2">Block {peer.name}?</h3>
+        <h3 className="text-xl font-bold text-slate-800 dark:text-slate-100 mb-2">Block {peer.name}?</h3>
         <p className="text-slate-500 dark:text-slate-400 text-sm mb-6 leading-relaxed">
           They won't be able to message you or see you in matches. You can unblock them from settings.
         </p>

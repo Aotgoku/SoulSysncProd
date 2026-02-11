@@ -53,7 +53,7 @@ const SafetyCenter = () => {
         <div className="inline-flex items-center justify-center w-16 h-16 bg-teal-100 dark:bg-teal-900/40 rounded-full mb-4">
           <ShieldCheck size={32} className="text-teal-600 dark:text-teal-400" />
         </div>
-        <h2 className="text-3xl font-black text-slate-800 dark:text-slate-100 mb-2">Safety Center</h2>
+        <h2 className="text-3xl font-bold text-slate-800 dark:text-slate-100 mb-2">Safety Center</h2>
         <p className="text-slate-500 dark:text-slate-400 max-w-md mx-auto">
           Your wellbeing is our priority. Access crisis resources and share your location in emergencies.
         </p>

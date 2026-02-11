@@ -79,7 +79,7 @@ const FriendsPage = ({ friendships, onlineUsers, onSelectPeer, incomingRequests 
     <div className="max-w-3xl mx-auto animate-in fade-in duration-300">
       {/* Header */}
       <div className="mb-8">
-        <h2 className="text-3xl font-black text-slate-800 dark:text-slate-100 tracking-tight">
+        <h2 className="text-3xl font-bold text-slate-800 dark:text-slate-100 tracking-tight">
           Friends
         </h2>
         <p className="text-slate-500 dark:text-slate-400 mt-1">
@@ -104,7 +104,7 @@ const FriendsPage = ({ friendships, onlineUsers, onSelectPeer, incomingRequests 
             <button
               key={f}
               onClick={() => setFilter(f)}
-              className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${
+              className={`px-4 py-2 rounded-xl text-xs font-bold uppercase transition-all ${
                 filter === f
                   ? 'bg-teal-600 text-white shadow-lg'
                   : 'bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:border-emerald-300'
@@ -121,7 +121,7 @@ const FriendsPage = ({ friendships, onlineUsers, onSelectPeer, incomingRequests 
       {/* Incoming Friend Requests */}
       {Object.keys(incomingRequests).length > 0 && (
         <div className="mb-6">
-          <h3 className="text-sm font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-3 flex items-center">
+          <h3 className="text-sm font-bold text-slate-400 dark:text-slate-500 mb-3 flex items-center">
             <UserPlus size={14} className="mr-2" />
             Friend Requests ({Object.keys(incomingRequests).length})
           </h3>
@@ -238,7 +238,7 @@ const FriendsPage = ({ friendships, onlineUsers, onSelectPeer, incomingRequests 
               <div className="flex items-center space-x-2">
                 <button
                   onClick={() => onSelectPeer(friend)}
-                  className="flex items-center space-x-2 px-4 py-2.5 bg-teal-50 dark:bg-teal-900/30 text-teal-600 dark:text-teal-400 rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-teal-100 dark:hover:bg-teal-900/50 transition-all"
+                  className="flex items-center space-x-2 px-4 py-2.5 bg-teal-50 dark:bg-teal-900/30 text-teal-600 dark:text-teal-400 rounded-xl font-bold text-xs uppercase hover:bg-teal-100 dark:hover:bg-teal-900/50 transition-all"
                 >
                   <MessageSquare size={14} />
                   <span>Chat</span>

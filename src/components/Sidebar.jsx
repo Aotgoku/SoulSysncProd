@@ -82,7 +82,7 @@ const Sidebar = ({ currentView, onNavigate, requestCount = 0 }) => {
           />
           <div className="overflow-hidden">
             <p className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">{user.name}</p>
-            <div className="flex items-center text-[9px] text-teal-600 dark:text-teal-400 font-bold uppercase">
+            <div className="flex items-center text-[9px] text-teal-600 dark:text-teal-400 font-bold">
               <span className="w-1.5 h-1.5 bg-teal-500 rounded-full mr-1"></span>
               {user.isGuest ? 'Guest' : 'Member'}
             </div>

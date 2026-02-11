@@ -36,7 +36,7 @@ class ErrorBoundary extends React.Component {
               <AlertTriangle size={32} className="text-rose-600" />
             </div>
             
-            <h2 className="text-2xl font-black text-slate-800 mb-2">
+            <h2 className="text-2xl font-bold text-slate-800 mb-2">
               Something went wrong
             </h2>
             

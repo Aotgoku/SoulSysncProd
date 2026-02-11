@@ -224,7 +224,7 @@ const AIBuddy = () => {
           </div>
           <div>
             <h3 className="font-bold">Health AI Assistant</h3>
-            <p className="text-[10px] text-emerald-100 font-bold uppercase tracking-widest">
+            <p className="text-[10px] text-emerald-100 font-bold">
               {isVoiceMode ? 'Voice Interaction Enabled' : 'Text Interaction'}
             </p>
           </div>
@@ -304,7 +304,7 @@ const AIBuddy = () => {
             </button>
           </div>
         </div>
-        <p className="text-[9px] text-slate-400 text-center font-bold uppercase tracking-widest">
+        <p className="text-[9px] text-slate-400 text-center font-bold">
           {isListening ? "Listening to your voice..." : "SoulSync AI is always non-judgmental"}
         </p>
       </div>

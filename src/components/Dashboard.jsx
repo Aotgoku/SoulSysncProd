@@ -19,18 +19,18 @@ const Dashboard = ({
         {isMatching ? (
           <div className="relative z-10 flex flex-col items-center justify-center py-10">
             <Zap size={48} className="text-emerald-400 mb-4" />
-            <h3 className="text-2xl font-black mb-2">{matchingStatus}</h3>
+            <h3 className="text-2xl font-bold mb-2">{matchingStatus}</h3>
             <p className="text-slate-400 text-sm">
               Cross-referencing {onlineCount} active profiles...
             </p>
           </div>
         ) : (
           <div className="relative z-10">
-            <div className="flex items-center space-x-2 text-emerald-400 mb-4 font-black text-xs uppercase tracking-widest">
+            <div className="flex items-center space-x-2 text-emerald-400 mb-4 font-bold text-xs">
               <Sparkles size={16} />
               <span>Intelligent Matching</span>
             </div>
-            <h3 className="text-2xl md:text-4xl font-black mb-4 leading-tight">
+            <h3 className="text-2xl md:text-4xl font-bold mb-4 leading-tight">
               Find someone who<br/>truly understands.
             </h3>
             <p className="text-slate-400 max-w-md mb-8 leading-relaxed font-medium">
@@ -64,7 +64,7 @@ const Dashboard = ({
             <div className="flex flex-col sm:flex-row gap-4">
               <button 
                 onClick={onFindMatch}
-                className="bg-teal-500 text-white px-5 py-3 md:px-8 md:py-4 rounded-2xl font-black hover:bg-teal-600 transition-all flex items-center justify-center space-x-3 shadow-lg shadow-teal-900/20"
+                className="bg-teal-500 text-white px-5 py-3 md:px-8 md:py-4 rounded-2xl font-bold hover:bg-teal-600 transition-all flex items-center justify-center space-x-3 shadow-lg shadow-teal-900/20"
               >
                 <Zap size={20} />
                 <span>Match by Interest</span>
@@ -72,7 +72,7 @@ const Dashboard = ({
 
               <button 
                 onClick={() => onStartMatchProcess('serendipity')} 
-                className="bg-slate-800 text-emerald-400 border border-slate-700 px-5 py-3 md:px-8 md:py-4 rounded-2xl font-black hover:bg-slate-700 transition-all flex items-center justify-center space-x-3"
+                className="bg-slate-800 text-emerald-400 border border-slate-700 px-5 py-3 md:px-8 md:py-4 rounded-2xl font-bold hover:bg-slate-700 transition-all flex items-center justify-center space-x-3"
               >
                 <Ghost size={20} />
                 <span>Serendipity Mode</span>
@@ -126,7 +126,7 @@ const Dashboard = ({
             </p>
             <button 
               onClick={onNavigateToAI} 
-              className="bg-white text-teal-700 px-6 py-3 rounded-xl font-black text-sm hover:bg-teal-50"
+              className="bg-white text-teal-700 px-6 py-3 rounded-xl font-bold text-sm hover:bg-teal-50"
             >
               Enter Voice Session
             </button>

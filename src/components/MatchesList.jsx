@@ -14,7 +14,7 @@ const MatchesList = ({
     <div className="max-w-5xl mx-auto space-y-6 animate-in slide-in-from-bottom-4">
       <div className="flex justify-between items-end">
         <div>
-          <h3 className="text-2xl font-black text-slate-800 dark:text-slate-100">Your SmartMatches</h3>
+          <h3 className="text-2xl font-bold text-slate-800 dark:text-slate-100">Your SmartMatches</h3>
           <p className="text-slate-400 dark:text-slate-500 text-sm font-medium">
             Found among {onlineCount} active souls.
           </p>
@@ -47,7 +47,7 @@ const MatchesList = ({
                 />
                 <div>
                   <h4 className="font-bold text-slate-800 dark:text-slate-100">{peer.name}</h4>
-                  <span className="text-[10px] text-green-500 font-bold uppercase flex items-center">
+                  <span className="text-[10px] text-green-500 font-bold flex items-center">
                     <span className="w-1.5 h-1.5 bg-green-500 rounded-full mr-1"></span>
                     Online
                   </span>

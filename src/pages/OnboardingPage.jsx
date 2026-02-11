@@ -10,12 +10,12 @@ const OnboardingPage = () => {
   return (
     <div className="min-h-screen bg-teal-600 dark:bg-slate-900 flex items-center justify-center p-4">
       <div className="max-w-xl w-full bg-white dark:bg-slate-800 rounded-2xl md:rounded-3xl shadow-2xl p-6 md:p-12 animate-in slide-in-from-bottom-8">
-        <h2 className="text-3xl font-black text-slate-800 dark:text-slate-100 mb-6">Tell us about yourself</h2>
+        <h2 className="text-3xl font-bold text-slate-800 dark:text-slate-100 mb-6">Tell us about yourself</h2>
         
         <div className="space-y-6">
           {/* Gender Selection */}
           <div>
-            <label className="block text-xs font-black text-slate-400 uppercase tracking-widest mb-3">
+            <label className="block text-xs font-bold text-slate-400 mb-3">
               Gender identity
             </label>
             <div className="grid grid-cols-3 gap-3">
@@ -37,7 +37,7 @@ const OnboardingPage = () => {
 
           {/* Interest Selection */}
           <div>
-            <label className="block text-xs font-black text-slate-400 uppercase tracking-widest mb-3">
+            <label className="block text-xs font-bold text-slate-400 mb-3">
               Select Interests
             </label>
             <div className="flex flex-wrap gap-2">

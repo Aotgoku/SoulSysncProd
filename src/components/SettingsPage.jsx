@@ -28,7 +28,7 @@ const SettingsPage = ({ onNavigate }) => {
             />
           </div>
           <div>
-            <h3 className="text-xl md:text-3xl font-black text-slate-800 dark:text-slate-100 tracking-tight">{user.name}</h3>
+            <h3 className="text-xl md:text-3xl font-bold text-slate-800 dark:text-slate-100 tracking-tight">{user.name}</h3>
             <p className="text-slate-400 dark:text-slate-500 font-medium">SoulSync User #{user.id.substr(-4)}</p>
           </div>
         </div>
@@ -37,7 +37,7 @@ const SettingsPage = ({ onNavigate }) => {
         <div className="space-y-8 relative z-10">
           {/* Avatar Selection */}
           <div>
-            <label className="block text-xs font-black text-slate-400 uppercase tracking-widest mb-3">
+            <label className="block text-xs font-bold text-slate-400 mb-3">
               Choose Avatar
             </label>
             <div className="grid grid-cols-4 sm:grid-cols-6 gap-3">
@@ -59,7 +59,7 @@ const SettingsPage = ({ onNavigate }) => {
 
           {/* Display Name */}
           <div>
-            <label className="block text-xs font-black text-slate-400 uppercase tracking-widest mb-3">
+            <label className="block text-xs font-bold text-slate-400 mb-3">
               Display Name
             </label>
             <input 
@@ -73,7 +73,7 @@ const SettingsPage = ({ onNavigate }) => {
           
           {/* Gender Identity */}
           <div>
-            <label className="block text-xs font-black text-slate-400 uppercase tracking-widest mb-3">
+            <label className="block text-xs font-bold text-slate-400 mb-3">
               Gender identity
             </label>
             <div className="flex gap-3">
@@ -95,7 +95,7 @@ const SettingsPage = ({ onNavigate }) => {
 
           {/* Bio */}
           <div>
-            <label className="block text-xs font-black text-slate-400 uppercase tracking-widest mb-3">
+            <label className="block text-xs font-bold text-slate-400 mb-3">
               Identity Bio
             </label>
             <textarea 
@@ -109,7 +109,7 @@ const SettingsPage = ({ onNavigate }) => {
           
           {/* Interests */}
           <div>
-            <label className="block text-xs font-black text-slate-400 uppercase tracking-widest mb-4">
+            <label className="block text-xs font-bold text-slate-400 mb-4">
               Interests (Used for Matching)
             </label>
             <div className="flex flex-wrap gap-2">
@@ -138,7 +138,7 @@ const SettingsPage = ({ onNavigate }) => {
 
           {/* Dark Mode Toggle */}
           <div className="pt-8 border-t border-slate-100 dark:border-slate-700">
-            <label className="block text-xs font-black text-slate-400 uppercase tracking-widest mb-4">
+            <label className="block text-xs font-bold text-slate-400 mb-4">
               Appearance
             </label>
             <button
@@ -178,7 +178,7 @@ const SettingsPage = ({ onNavigate }) => {
             </button>
             <button 
               onClick={handleSaveAndNavigate} 
-              className="bg-teal-600 text-white px-6 py-3 md:px-10 md:py-4 rounded-2xl font-black shadow-xl hover:scale-105 transition-transform active:scale-95 w-full sm:w-auto"
+              className="bg-teal-600 text-white px-6 py-3 md:px-10 md:py-4 rounded-2xl font-bold shadow-xl hover:scale-105 transition-transform active:scale-95 w-full sm:w-auto"
             >
               Update Identity
             </button>

@@ -11,7 +11,7 @@ const Header = ({ title, onlineCount, onEmergencyClick }) => {
         <div className="h-6 w-px bg-slate-200 dark:bg-slate-700 hidden sm:block"></div>
         <div className="hidden sm:flex items-center space-x-2">
           <div className="w-2 h-2 bg-teal-500 rounded-full"></div>
-          <span className="text-xs font-black text-slate-400 uppercase tracking-tighter">
+          <span className="text-xs font-bold text-slate-400">
             {onlineCount.toLocaleString()} Online Now
           </span>
         </div>
@@ -19,7 +19,7 @@ const Header = ({ title, onlineCount, onEmergencyClick }) => {
       
       <button 
         onClick={onEmergencyClick}
-        className="bg-rose-50 text-rose-700 px-3 py-1 rounded-full text-[10px] font-black uppercase flex items-center tracking-wider cursor-pointer hover:bg-rose-100 transition-colors"
+        className="bg-rose-50 text-rose-700 px-3 py-1 rounded-full text-[10px] font-bold uppercase flex items-center cursor-pointer hover:bg-rose-100 transition-colors"
         title="I need help"
       >
         <ShieldAlert size={14} className="mr-1" /> 
