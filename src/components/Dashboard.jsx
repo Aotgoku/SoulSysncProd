@@ -18,7 +18,7 @@ const Dashboard = ({
       <div className="bg-slate-900 rounded-2xl md:rounded-[2.5rem] p-5 md:p-10 text-white shadow-2xl relative overflow-hidden group">
         {isMatching ? (
           <div className="relative z-10 flex flex-col items-center justify-center py-10">
-            <Zap size={48} className="text-emerald-400 mb-4 animate-bounce" />
+            <Zap size={48} className="text-emerald-400 mb-4" />
             <h3 className="text-2xl font-black mb-2">{matchingStatus}</h3>
             <p className="text-slate-400 text-sm">
               Cross-referencing {onlineCount} active profiles...
@@ -45,7 +45,7 @@ const Dashboard = ({
                   onClick={() => setActiveRoom(tag)}
                   className={`px-4 py-2 rounded-full text-xs font-bold ${
                     activeRoom === tag 
-                      ? "bg-emerald-600 text-white" 
+                      ? "bg-teal-600 text-white" 
                       : "bg-slate-200 text-slate-700"
                   }`}
                 >
@@ -64,7 +64,7 @@ const Dashboard = ({
             <div className="flex flex-col sm:flex-row gap-4">
               <button 
                 onClick={onFindMatch}
-                className="bg-emerald-500 text-white px-5 py-3 md:px-8 md:py-4 rounded-2xl font-black hover:bg-emerald-600 transition-all flex items-center justify-center space-x-3 shadow-lg shadow-emerald-900/20"
+                className="bg-teal-500 text-white px-5 py-3 md:px-8 md:py-4 rounded-2xl font-black hover:bg-teal-600 transition-all flex items-center justify-center space-x-3 shadow-lg shadow-teal-900/20"
               >
                 <Zap size={20} />
                 <span>Match by Interest</span>
@@ -86,10 +86,9 @@ const Dashboard = ({
           {[...Array(15)].map((_, i) => (
             <div 
               key={i} 
-              className="w-1 bg-emerald-400 rounded-full animate-bounce" 
+              className="w-1 bg-emerald-400 rounded-full" 
               style={{ 
-                height: `${Math.random() * 100}%`, 
-                animationDuration: `${0.5 + Math.random()}s` 
+                height: `${30 + (i * 4)}%`
               }}
             />
           ))}
@@ -101,14 +100,14 @@ const Dashboard = ({
         {/* Community Pulse */}
         <div className="bg-white dark:bg-slate-800 p-5 md:p-8 rounded-2xl md:rounded-3xl border border-slate-100 dark:border-slate-700 shadow-sm">
           <h4 className="font-bold text-slate-800 dark:text-slate-100 mb-4 flex items-center">
-            <Volume2 size={18} className="mr-2 text-emerald-500"/> 
+            <Volume2 size={18} className="mr-2 text-teal-500"/> 
             Community Pulse
           </h4>
           <p className="text-sm text-slate-500 dark:text-slate-400 mb-4 leading-relaxed">
             Most active topics right now: <b>{INTEREST_TAGS[0]}</b>, <b>{INTEREST_TAGS[2]}</b>, and <b>{INTEREST_TAGS[4]}</b>.
           </p>
           <div className="flex space-x-2">
-            <span className="px-3 py-1 bg-emerald-50 text-emerald-600 text-[10px] font-bold rounded-full uppercase">
+            <span className="px-3 py-1 bg-teal-50 text-teal-600 text-[10px] font-bold rounded-full uppercase">
               Kind Community
             </span>
             <span className="px-3 py-1 bg-blue-50 text-blue-600 text-[10px] font-bold rounded-full uppercase">
@@ -118,7 +117,7 @@ const Dashboard = ({
         </div>
         
         {/* AI Voice Support Card */}
-        <div className="bg-emerald-600 rounded-2xl md:rounded-3xl p-5 md:p-8 text-white shadow-xl flex flex-col justify-center relative overflow-hidden">
+        <div className="bg-teal-600 rounded-2xl md:rounded-3xl p-5 md:p-8 text-white shadow-xl flex flex-col justify-center relative overflow-hidden">
           <div className="relative z-10">
             <Bot size={32} className="mb-4" />
             <h4 className="text-xl font-bold mb-1">AI Voice Support</h4>
@@ -127,7 +126,7 @@ const Dashboard = ({
             </p>
             <button 
               onClick={onNavigateToAI} 
-              className="bg-white text-emerald-700 px-6 py-3 rounded-xl font-black text-sm hover:bg-emerald-50"
+              className="bg-white text-teal-700 px-6 py-3 rounded-xl font-black text-sm hover:bg-teal-50"
             >
               Enter Voice Session
             </button>

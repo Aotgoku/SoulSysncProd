@@ -516,12 +516,12 @@ const AppContent = () => {
                       />
                       <div>
                         <p className="font-bold text-slate-800 dark:text-slate-100">{request.fromName}</p>
-                        <p className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">accepted your chat request</p>
+                        <p className="text-xs text-teal-600 dark:text-teal-400 font-semibold">accepted your chat request</p>
                       </div>
                     </div>
                     <button
                       onClick={() => acceptChatRequest(fromId)}
-                      className="w-full py-3 bg-emerald-600 text-white rounded-xl font-bold hover:bg-emerald-700 transition-colors"
+                      className="w-full py-3 bg-teal-600 text-white rounded-xl font-bold hover:bg-teal-700 transition-colors"
                     >
                       Start Chat
                     </button>
@@ -548,7 +548,7 @@ const AppContent = () => {
                         <p className="text-xs text-slate-500 dark:text-slate-400 mb-2">Shared interests:</p>
                         <div className="flex flex-wrap gap-1">
                           {request.sharedInterests.map(tag => (
-                            <span key={tag} className="px-2 py-1 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 rounded-full text-xs font-medium">
+                            <span key={tag} className="px-2 py-1 bg-teal-100 dark:bg-teal-900/30 text-teal-700 dark:text-teal-400 rounded-full text-xs font-medium">
                               {tag}
                             </span>
                           ))}
@@ -558,7 +558,7 @@ const AppContent = () => {
                     <div className="flex gap-3">
                       <button
                         onClick={() => acceptChatRequest(fromId)}
-                        className="flex-1 py-3 bg-emerald-600 text-white rounded-xl font-bold hover:bg-emerald-700 transition-colors"
+                        className="flex-1 py-3 bg-teal-600 text-white rounded-xl font-bold hover:bg-teal-700 transition-colors"
                       >
                         Accept
                       </button>

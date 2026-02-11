@@ -9,7 +9,7 @@ const LandingPage = () => {
     <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex flex-col items-center justify-center p-6 bg-[radial-gradient(circle_at_top_right,var(--tw-gradient-stops))] from-emerald-50 via-white to-slate-50 dark:from-slate-900 dark:via-slate-900 dark:to-slate-900">
       <div className="max-w-md w-full bg-white dark:bg-slate-800 rounded-2xl md:rounded-[2.5rem] shadow-2xl p-6 md:p-10 border border-slate-100 dark:border-slate-700 text-center animate-in fade-in zoom-in duration-500">
         <div className="flex justify-center mb-6">
-          <div className="bg-emerald-600 p-4 rounded-3xl shadow-xl text-white">
+          <div className="bg-teal-600 p-4 rounded-3xl shadow-xl text-white">
             <Heart size={40} fill="currentColor" />
           </div>
         </div>

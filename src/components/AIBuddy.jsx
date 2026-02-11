@@ -212,13 +212,12 @@ const AIBuddy = () => {
   return (
     <div className="max-w-3xl mx-auto h-[calc(75vh-60px)] md:h-[75vh] flex flex-col bg-white dark:bg-slate-800 rounded-xl md:rounded-[2.5rem] border border-slate-100 dark:border-slate-700 shadow-xl overflow-hidden animate-in slide-in-from-bottom-4">
       {/* Header */}
-      <div className="bg-emerald-600 p-4 md:p-6 flex items-center justify-between text-white">
+      <div className="bg-teal-600 p-4 md:p-6 flex items-center justify-between text-white">
         <div className="flex items-center space-x-4">
           <div className="bg-white/20 p-3 rounded-2xl relative">
             <Bot size={24} />
             {isSpeaking && (
               <span className="absolute -top-1 -right-1 flex h-3 w-3">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-200 opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-100"></span>
               </span>
             )}
@@ -233,7 +232,7 @@ const AIBuddy = () => {
         <button 
           onClick={() => setIsVoiceMode(!isVoiceMode)} 
           className={`px-4 py-2 rounded-full text-xs font-bold border border-white/20 transition-all ${
-            isVoiceMode ? 'bg-white text-emerald-700 shadow-lg' : 'text-white'
+            isVoiceMode ? 'bg-white text-teal-700 shadow-lg' : 'text-white'
           }`}
         >
           {isVoiceMode ? 'Voice ON' : 'Voice OFF'}
@@ -257,9 +256,9 @@ const AIBuddy = () => {
         {isAiLoading && (
           <div className="flex justify-start">
             <div className="bg-white dark:bg-slate-800 p-4 rounded-2xl flex space-x-1">
-              <div className="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-bounce"></div>
-              <div className="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-bounce [animation-delay:0.2s]"></div>
-              <div className="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-bounce [animation-delay:0.4s]"></div>
+              <div className="w-1.5 h-1.5 bg-emerald-400 rounded-full opacity-75"></div>
+              <div className="w-1.5 h-1.5 bg-emerald-400 rounded-full opacity-90"></div>
+              <div className="w-1.5 h-1.5 bg-emerald-400 rounded-full"></div>
             </div>
           </div>
         )}
@@ -279,10 +278,10 @@ const AIBuddy = () => {
             }
             className={`p-4 rounded-2xl transition-all shadow-lg ${
               isListening 
-                ? 'bg-rose-500 text-white animate-pulse' 
+                ? 'bg-rose-500 text-white' 
                 : isSpeaking
                   ? 'bg-slate-200 text-slate-400 cursor-not-allowed'
-                  : 'bg-emerald-50 text-emerald-600 hover:bg-emerald-100'
+                  : 'bg-teal-50 text-teal-600 hover:bg-teal-100'
             }`}
           >
             <Mic size={24} />
@@ -295,11 +294,11 @@ const AIBuddy = () => {
               onKeyDown={(e) => e.key === 'Enter' && handleAiSubmit(e)} 
               placeholder={isListening ? "Listening..." : "How can I help you today?"} 
               maxLength={1000} 
-              className="w-full bg-slate-100 dark:bg-slate-700 border-none rounded-2xl px-5 py-4 text-sm text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-emerald-500 shadow-inner" 
+              className="w-full bg-slate-100 dark:bg-slate-700 border-none rounded-2xl px-5 py-4 text-sm text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-teal-500 shadow-inner" 
             />
             <button 
               onClick={handleAiSubmit} 
-              className="absolute right-3 top-1/2 -translate-y-1/2 p-2 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 transition-all"
+              className="absolute right-3 top-1/2 -translate-y-1/2 p-2 bg-teal-600 text-white rounded-xl hover:bg-teal-700 transition-all"
             >
               <Send size={18} />
             </button>

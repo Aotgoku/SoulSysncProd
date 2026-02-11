@@ -19,7 +19,7 @@ const TOAST_ICONS = {
 };
 
 const TOAST_STYLES = {
-  success: 'bg-emerald-600 text-white',
+  success: 'bg-teal-600 text-white',
   error: 'bg-rose-600 text-white',
   info: 'bg-blue-600 text-white',
   warning: 'bg-amber-500 text-white',

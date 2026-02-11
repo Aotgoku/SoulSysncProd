@@ -47,7 +47,7 @@ const SettingsPage = ({ onNavigate }) => {
                   onClick={() => updateProfile({ avatar: av })}
                   className={`w-full aspect-square rounded-2xl border-3 transition-all overflow-hidden ${
                     user.avatar === av 
-                      ? 'border-emerald-500 ring-2 ring-emerald-500/30 scale-105' 
+                      ? 'border-teal-500 ring-2 ring-teal-500/30 scale-105' 
                       : 'border-slate-200 dark:border-slate-600 hover:border-emerald-300'
                   }`}
                 >
@@ -67,7 +67,7 @@ const SettingsPage = ({ onNavigate }) => {
               value={user.name} 
               onChange={(e) => updateProfile({ name: e.target.value })} 
               maxLength={50}
-              className="w-full bg-slate-50 dark:bg-slate-700 border-none rounded-2xl p-4 text-slate-800 dark:text-slate-100 font-bold focus:ring-2 focus:ring-emerald-500 transition-all shadow-inner" 
+              className="w-full bg-slate-50 dark:bg-slate-700 border-none rounded-2xl p-4 text-slate-800 dark:text-slate-100 font-bold focus:ring-2 focus:ring-teal-500 transition-all shadow-inner" 
             />
           </div>
           
@@ -83,7 +83,7 @@ const SettingsPage = ({ onNavigate }) => {
                   onClick={() => updateProfile({ gender: g })} 
                   className={`px-6 py-3 rounded-xl text-xs font-bold border-2 transition-all ${
                     user.gender === g 
-                      ? 'bg-emerald-50 dark:bg-emerald-900/30 border-emerald-500 text-emerald-700 dark:text-emerald-300' 
+                      ? 'bg-teal-50 dark:bg-teal-900/30 border-teal-500 text-teal-700 dark:text-teal-300' 
                       : 'bg-white dark:bg-slate-700 border-slate-100 dark:border-slate-600 text-slate-400 dark:text-slate-300'
                   }`}
                 >
@@ -103,7 +103,7 @@ const SettingsPage = ({ onNavigate }) => {
               onChange={(e) => updateProfile({ background: e.target.value })} 
               placeholder="Tell others a bit about yourself..."
               maxLength={500}
-              className="w-full h-32 bg-slate-50 dark:bg-slate-700 border-none rounded-2xl p-4 text-slate-700 dark:text-slate-200 focus:ring-2 focus:ring-emerald-500 resize-none shadow-inner" 
+              className="w-full h-32 bg-slate-50 dark:bg-slate-700 border-none rounded-2xl p-4 text-slate-700 dark:text-slate-200 focus:ring-2 focus:ring-teal-500 resize-none shadow-inner" 
             />
           </div>
           
@@ -126,7 +126,7 @@ const SettingsPage = ({ onNavigate }) => {
                   }} 
                   className={`px-4 py-2 rounded-xl text-xs font-bold transition-all border-2 ${
                     user.interests.includes(tag) 
-                      ? 'bg-emerald-600 border-emerald-600 text-white shadow-md' 
+                      ? 'bg-teal-600 border-teal-600 text-white shadow-md' 
                       : 'bg-white dark:bg-slate-700 border-slate-100 dark:border-slate-600 text-slate-400 dark:text-slate-300'
                   }`}
                 >
@@ -159,7 +159,7 @@ const SettingsPage = ({ onNavigate }) => {
                 </p>
               </div>
               <div className={`w-12 h-7 rounded-full p-1 transition-colors ${
-                darkMode ? 'bg-emerald-600' : 'bg-slate-300'
+                darkMode ? 'bg-teal-600' : 'bg-slate-300'
               }`}>
                 <div className={`w-5 h-5 bg-white rounded-full shadow-md transform transition-transform ${
                   darkMode ? 'translate-x-5' : 'translate-x-0'
@@ -178,7 +178,7 @@ const SettingsPage = ({ onNavigate }) => {
             </button>
             <button 
               onClick={handleSaveAndNavigate} 
-              className="bg-emerald-600 text-white px-6 py-3 md:px-10 md:py-4 rounded-2xl font-black shadow-xl hover:scale-105 transition-transform active:scale-95 w-full sm:w-auto"
+              className="bg-teal-600 text-white px-6 py-3 md:px-10 md:py-4 rounded-2xl font-black shadow-xl hover:scale-105 transition-transform active:scale-95 w-full sm:w-auto"
             >
               Update Identity
             </button>

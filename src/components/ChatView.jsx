@@ -147,13 +147,13 @@ const ChatView = ({
       {/* Chat Header */}
       <div className="p-3 md:p-5 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between bg-slate-50/20 dark:bg-slate-800">
         <div className="flex items-center space-x-2 md:space-x-3 min-w-0">
-          <div className="w-8 h-8 md:w-10 md:h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-sm md:text-base shrink-0">
+          <div className="w-8 h-8 md:w-10 md:h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center font-bold text-sm md:text-base shrink-0">
             {selectedPeer.name[0]}
           </div>
           <div className="min-w-0">
             <h4 className="font-bold text-slate-800 dark:text-slate-100 leading-none text-sm md:text-base truncate">{selectedPeer.name}</h4>
             <span className="text-[10px] text-green-500 font-bold uppercase flex items-center mt-1">
-              <span className="w-1.5 h-1.5 bg-green-500 rounded-full mr-1 animate-pulse"></span>
+              <span className="w-1.5 h-1.5 bg-green-500 rounded-full mr-1"></span>
               Online
             </span>
           </div>
@@ -165,7 +165,7 @@ const ChatView = ({
             onClick={() => { setSearchOpen(!searchOpen); setSearchQuery(''); }}
             className={`p-2 rounded-xl transition-all ${
               searchOpen 
-                ? 'bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600' 
+                ? 'bg-teal-100 dark:bg-teal-900/50 text-teal-600' 
                 : 'bg-slate-100 dark:bg-slate-700 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
             }`}
             title="Search messages"
@@ -186,8 +186,8 @@ const ChatView = ({
             disabled={!!friendships[selectedPeer.id]}
             className={`p-2 rounded-xl transition-all ${
               friendships[selectedPeer.id] 
-                ? 'bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 cursor-default' 
-                : 'bg-slate-100 dark:bg-slate-700 text-slate-400 hover:text-emerald-600'
+                ? 'bg-teal-100 dark:bg-teal-900/50 text-teal-600 cursor-default' 
+                : 'bg-slate-100 dark:bg-slate-700 text-slate-400 hover:text-teal-600'
             }`}
             title={friendships[selectedPeer.id] ? "Already friends" : "Send friend request"}
           >
@@ -253,7 +253,7 @@ const ChatView = ({
               <div 
                 className={`max-w-[75%] p-4 rounded-2xl shadow-sm ${
                   isMe 
-                    ? 'bg-emerald-600 text-white rounded-br-none'
+                    ? 'bg-teal-600 text-white rounded-br-none'
                     : 'bg-indigo-100 dark:bg-indigo-900/40 text-indigo-900 dark:text-indigo-100 rounded-bl-none border border-indigo-200 dark:border-indigo-800'
                 } ${isHighlighted ? 'ring-2 ring-amber-400 ring-offset-2 dark:ring-offset-slate-900' : ''}`}
               >
@@ -283,11 +283,11 @@ const ChatView = ({
           onKeyDown={(e) => e.key === 'Enter' && sendMessage()} 
           placeholder="Type a supportive message..." 
           maxLength={2000} 
-          className="flex-1 bg-slate-50 dark:bg-slate-700 border-none rounded-xl px-4 py-3 text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 focus:ring-emerald-500 transition-all" 
+          className="flex-1 bg-slate-50 dark:bg-slate-700 border-none rounded-xl px-4 py-3 text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 focus:ring-teal-500 transition-all" 
         />
         <button 
           onClick={sendMessage} 
-          className="p-4 bg-emerald-600 text-white rounded-xl shadow-lg hover:bg-emerald-700 transition-all active:scale-95"
+          className="p-4 bg-teal-600 text-white rounded-xl shadow-lg hover:bg-teal-700 transition-all active:scale-95"
         >
           <Send size={20} />
         </button>

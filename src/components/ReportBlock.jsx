@@ -62,7 +62,7 @@ export const ReportModal = ({ peer, isOpen, onClose }) => {
           // Success state
           <div className="text-center">
             <div className="bg-emerald-100 dark:bg-emerald-900/40 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-              <CheckCircle size={32} className="text-emerald-600 dark:text-emerald-400" />
+              <CheckCircle size={32} className="text-teal-600 dark:text-teal-400" />
             </div>
             <h3 className="text-xl font-black text-slate-800 dark:text-slate-100 mb-2">Report Submitted</h3>
             <p className="text-slate-500 dark:text-slate-400 text-sm mb-6">
@@ -70,7 +70,7 @@ export const ReportModal = ({ peer, isOpen, onClose }) => {
             </p>
             <button
               onClick={handleClose}
-              className="px-6 py-3 bg-emerald-600 text-white rounded-xl font-bold hover:bg-emerald-700 transition-colors"
+              className="px-6 py-3 bg-teal-600 text-white rounded-xl font-bold hover:bg-teal-700 transition-colors"
             >
               Done
             </button>

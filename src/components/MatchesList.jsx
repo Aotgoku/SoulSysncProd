@@ -19,7 +19,7 @@ const MatchesList = ({
             Found among {onlineCount} active souls.
           </p>
         </div>
-        <button onClick={onCancel} className="text-emerald-600 font-bold text-sm">
+        <button onClick={onCancel} className="text-teal-600 font-bold text-sm">
           Cancel Match
         </button>
       </div>
@@ -48,7 +48,7 @@ const MatchesList = ({
                 <div>
                   <h4 className="font-bold text-slate-800 dark:text-slate-100">{peer.name}</h4>
                   <span className="text-[10px] text-green-500 font-bold uppercase flex items-center">
-                    <span className="w-1.5 h-1.5 bg-green-500 rounded-full mr-1 animate-pulse"></span>
+                    <span className="w-1.5 h-1.5 bg-green-500 rounded-full mr-1"></span>
                     Online
                   </span>
                 </div>

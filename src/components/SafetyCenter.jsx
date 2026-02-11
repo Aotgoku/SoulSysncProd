@@ -50,8 +50,8 @@ const SafetyCenter = () => {
     <div className="max-w-4xl mx-auto space-y-8 animate-in fade-in duration-500">
       {/* Header */}
       <div className="text-center mb-8">
-        <div className="inline-flex items-center justify-center w-16 h-16 bg-emerald-100 dark:bg-emerald-900/40 rounded-full mb-4">
-          <ShieldCheck size={32} className="text-emerald-600 dark:text-emerald-400" />
+        <div className="inline-flex items-center justify-center w-16 h-16 bg-teal-100 dark:bg-teal-900/40 rounded-full mb-4">
+          <ShieldCheck size={32} className="text-teal-600 dark:text-teal-400" />
         </div>
         <h2 className="text-3xl font-black text-slate-800 dark:text-slate-100 mb-2">Safety Center</h2>
         <p className="text-slate-500 dark:text-slate-400 max-w-md mx-auto">
@@ -166,7 +166,7 @@ const SafetyCenter = () => {
             onClick={() => setActiveCountry(country)}
             className={`px-5 py-2.5 rounded-xl font-bold text-sm transition-all ${
               activeCountry === country
-                ? 'bg-emerald-600 text-white shadow-lg'
+                ? 'bg-teal-600 text-white shadow-lg'
                 : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700'
             }`}
           >
@@ -181,7 +181,7 @@ const SafetyCenter = () => {
       {/* Crisis Resources */}
       <div className="bg-white dark:bg-slate-800 rounded-2xl md:rounded-[2rem] border border-slate-200 dark:border-slate-700 p-4 md:p-8 shadow-sm">
         <h3 className="font-bold text-slate-800 dark:text-slate-100 text-xl mb-6 flex items-center">
-          <Heart size={20} className="mr-2 text-emerald-500" />
+          <Heart size={20} className="mr-2 text-teal-500" />
           {activeCountry === 'India' ? '🇮🇳 India' : activeCountry === 'USA' ? '🇺🇸 USA' : '🌍 International'} Crisis Resources
         </h3>
         
@@ -193,7 +193,7 @@ const SafetyCenter = () => {
             >
               <div className="flex items-center space-x-4">
                 <div className={`p-2 rounded-lg ${
-                  resource.type === 'call' ? 'bg-emerald-100 dark:bg-emerald-900/50' : 
+                  resource.type === 'call' ? 'bg-teal-100 dark:bg-teal-900/50' : 
                   resource.type === 'sms' ? 'bg-blue-100 dark:bg-blue-900/50' : 'bg-purple-100 dark:bg-purple-900/50'
                 }`}>
                   {resource.type === 'website' ? (
@@ -201,13 +201,13 @@ const SafetyCenter = () => {
                   ) : resource.type === 'sms' ? (
                     <MessageCircle size={20} className="text-blue-600 dark:text-blue-400" />
                   ) : (
-                    <Phone size={20} className="text-emerald-600 dark:text-emerald-400" />
+                    <Phone size={20} className="text-teal-600 dark:text-teal-400" />
                   )}
                 </div>
                 <div>
                   <h4 className="font-bold text-slate-800 dark:text-slate-100">{resource.name}</h4>
                   <p className="text-sm text-slate-500 dark:text-slate-400">{resource.description}</p>
-                  <span className="text-xs text-emerald-600 dark:text-emerald-400 font-bold uppercase">
+                  <span className="text-xs text-teal-600 dark:text-teal-400 font-bold uppercase">
                     {resource.flag} {resource.country}
                   </span>
                 </div>
@@ -218,7 +218,7 @@ const SafetyCenter = () => {
                   href={resource.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-4 py-2 bg-emerald-600 text-white rounded-xl font-bold text-sm hover:bg-emerald-700 transition-colors flex items-center"
+                  className="px-4 py-2 bg-teal-600 text-white rounded-xl font-bold text-sm hover:bg-teal-700 transition-colors flex items-center"
                 >
                   <ExternalLink size={14} className="mr-1" />
                   Visit
@@ -227,7 +227,7 @@ const SafetyCenter = () => {
                 <div className="flex flex-col gap-2 items-end">
                   <a 
                     href={getEmergencyCallHref(resource)}
-                    className="px-4 py-2 bg-emerald-600 text-white rounded-xl font-bold text-sm hover:bg-emerald-700 transition-colors flex items-center"
+                    className="px-4 py-2 bg-teal-600 text-white rounded-xl font-bold text-sm hover:bg-teal-700 transition-colors flex items-center"
                   >
                     {resource.type === 'sms' ? <MessageCircle size={14} className="mr-1" /> : <Phone size={14} className="mr-1" />}
                     {resource.displayPhone}

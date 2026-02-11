@@ -7,7 +7,7 @@ const SidebarItem = ({ icon: Icon, label, path, active, onClick, badge }) => (
   <button
     onClick={onClick}
     className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition-all relative ${
-      active ? 'bg-emerald-600 text-white shadow-lg' : 'text-slate-600 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-slate-700'
+      active ? 'bg-teal-600 text-white shadow-lg' : 'text-slate-600 dark:text-slate-300 hover:bg-teal-50 dark:hover:bg-slate-700'
     }`}
   >
     <Icon size={20} />
@@ -39,7 +39,7 @@ const Sidebar = ({ currentView, onNavigate, requestCount = 0 }) => {
     <aside className="w-64 bg-white dark:bg-slate-800 border-r border-slate-200 dark:border-slate-700 p-6 hidden md:flex flex-col">
       {/* Logo */}
       <div 
-        className="flex items-center space-x-2 mb-10 text-emerald-600 cursor-pointer" 
+        className="flex items-center space-x-2 mb-10 text-teal-600 cursor-pointer" 
         onClick={() => onNavigate('dashboard')}
       >
         <Heart fill="currentColor" size={28} />
@@ -82,8 +82,8 @@ const Sidebar = ({ currentView, onNavigate, requestCount = 0 }) => {
           />
           <div className="overflow-hidden">
             <p className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">{user.name}</p>
-            <div className="flex items-center text-[9px] text-emerald-600 dark:text-emerald-400 font-bold uppercase">
-              <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full mr-1 animate-pulse"></span>
+            <div className="flex items-center text-[9px] text-teal-600 dark:text-teal-400 font-bold uppercase">
+              <span className="w-1.5 h-1.5 bg-teal-500 rounded-full mr-1"></span>
               {user.isGuest ? 'Guest' : 'Member'}
             </div>
           </div>

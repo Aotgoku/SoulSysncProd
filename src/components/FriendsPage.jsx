@@ -96,7 +96,7 @@ const FriendsPage = ({ friendships, onlineUsers, onSelectPeer, incomingRequests 
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search friends..."
-            className="w-full pl-11 pr-4 py-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all"
+            className="w-full pl-11 pr-4 py-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all"
           />
         </div>
         <div className="flex flex-wrap gap-2">
@@ -106,7 +106,7 @@ const FriendsPage = ({ friendships, onlineUsers, onSelectPeer, incomingRequests 
               onClick={() => setFilter(f)}
               className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${
                 filter === f
-                  ? 'bg-emerald-600 text-white shadow-lg'
+                  ? 'bg-teal-600 text-white shadow-lg'
                   : 'bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:border-emerald-300'
               }`}
             >
@@ -135,7 +135,7 @@ const FriendsPage = ({ friendships, onlineUsers, onSelectPeer, incomingRequests 
                   {req.fromAvatar ? (
                     <img src={req.fromAvatar} alt={req.fromName} className="w-10 h-10 rounded-full border-2 border-white dark:border-slate-700" />
                   ) : (
-                    <div className="w-10 h-10 rounded-full bg-emerald-200 dark:bg-emerald-800 flex items-center justify-center text-emerald-700 dark:text-emerald-300 font-bold">
+                    <div className="w-10 h-10 rounded-full bg-teal-200 dark:bg-teal-800 flex items-center justify-center text-teal-700 dark:text-teal-300 font-bold">
                       {(req.fromName || '?')[0]}
                     </div>
                   )}
@@ -147,7 +147,7 @@ const FriendsPage = ({ friendships, onlineUsers, onSelectPeer, incomingRequests 
                 <div className="flex items-center space-x-2">
                   <button
                     onClick={() => onAcceptRequest(fromId)}
-                    className="p-2 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 transition-all"
+                    className="p-2 bg-teal-600 text-white rounded-xl hover:bg-teal-700 transition-all"
                     title="Accept"
                   >
                     <Check size={16} />
@@ -172,7 +172,7 @@ const FriendsPage = ({ friendships, onlineUsers, onSelectPeer, incomingRequests 
           {filteredFriends.map(friend => (
             <div
               key={friend.id}
-              className="flex items-center justify-between p-4 bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 hover:border-emerald-200 dark:hover:border-emerald-700 hover:shadow-md transition-all group"
+              className="flex items-center justify-between p-4 bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 hover:border-teal-200 dark:hover:border-teal-700 hover:shadow-md transition-all group"
             >
               <div className="flex items-center space-x-4">
                 {/* Avatar with status indicator */}
@@ -184,17 +184,14 @@ const FriendsPage = ({ friendships, onlineUsers, onSelectPeer, incomingRequests 
                       className="w-12 h-12 rounded-full border-2 border-white dark:border-slate-700 shadow-sm"
                     />
                   ) : (
-                    <div className="w-12 h-12 rounded-full bg-emerald-100 dark:bg-emerald-900/50 flex items-center justify-center text-emerald-600 dark:text-emerald-400 font-bold text-lg">
+                    <div className="w-12 h-12 rounded-full bg-teal-100 dark:bg-teal-900/50 flex items-center justify-center text-teal-600 dark:text-teal-400 font-bold text-lg">
                       {friend.name[0]}
                     </div>
                   )}
                   {/* Online/Offline dot */}
                   <span className={`absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full border-2 border-white dark:border-slate-800 ${
-                    friend.online ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600'
+                    friend.online ? 'bg-teal-500' : 'bg-slate-300 dark:bg-slate-600'
                   }`}>
-                    {friend.online && (
-                      <span className="absolute inset-0 rounded-full bg-emerald-500 animate-ping opacity-40" />
-                    )}
                   </span>
                 </div>
 
@@ -205,8 +202,8 @@ const FriendsPage = ({ friendships, onlineUsers, onSelectPeer, incomingRequests 
                   </h3>
                   <div className="flex items-center space-x-2 mt-0.5">
                     {friend.online ? (
-                      <span className="flex items-center text-xs text-emerald-600 dark:text-emerald-400 font-semibold">
-                        <Circle size={8} className="fill-emerald-500 text-emerald-500 mr-1" />
+                      <span className="flex items-center text-xs text-teal-600 dark:text-teal-400 font-semibold">
+                        <Circle size={8} className="fill-teal-500 text-teal-500 mr-1" />
                         Online now
                       </span>
                     ) : (
@@ -241,7 +238,7 @@ const FriendsPage = ({ friendships, onlineUsers, onSelectPeer, incomingRequests 
               <div className="flex items-center space-x-2">
                 <button
                   onClick={() => onSelectPeer(friend)}
-                  className="flex items-center space-x-2 px-4 py-2.5 bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition-all"
+                  className="flex items-center space-x-2 px-4 py-2.5 bg-teal-50 dark:bg-teal-900/30 text-teal-600 dark:text-teal-400 rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-teal-100 dark:hover:bg-teal-900/50 transition-all"
                 >
                   <MessageSquare size={14} />
                   <span>Chat</span>

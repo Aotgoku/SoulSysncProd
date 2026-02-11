@@ -6,7 +6,7 @@ export const FullPageLoader = ({ message }) => {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex flex-col items-center justify-center">
       <div className="flex flex-col items-center animate-in fade-in zoom-in duration-500">
-        <div className="bg-emerald-600 p-5 rounded-3xl shadow-2xl text-white mb-6">
+        <div className="bg-teal-600 p-5 rounded-3xl shadow-2xl text-white mb-6">
           <Heart size={40} fill="currentColor" />
         </div>
         <h1 className="text-3xl font-black text-slate-800 dark:text-slate-100 tracking-tight mb-2">SoulSync</h1>
@@ -14,9 +14,9 @@ export const FullPageLoader = ({ message }) => {
           {message || 'Peer support for your mental health journey'}
         </p>
         <div className="mt-8 flex space-x-1.5">
-          <div className="w-2 h-2 bg-emerald-500 rounded-full animate-bounce" />
-          <div className="w-2 h-2 bg-emerald-500 rounded-full animate-bounce [animation-delay:0.15s]" />
-          <div className="w-2 h-2 bg-emerald-500 rounded-full animate-bounce [animation-delay:0.3s]" />
+          <div className="w-2 h-2 bg-teal-500 rounded-full opacity-75" />
+          <div className="w-2 h-2 bg-teal-500 rounded-full opacity-90" />
+          <div className="w-2 h-2 bg-teal-500 rounded-full" />
         </div>
       </div>
     </div>
@@ -32,14 +32,14 @@ export const InlineLoader = ({ size = 'md' }) => {
   };
 
   return (
-    <div className={`${sizeClasses[size]} border-emerald-200 rounded-full animate-spin border-t-emerald-600`}></div>
+    <div className={`${sizeClasses[size]} border-teal-200 rounded-full animate-spin border-t-teal-600`}></div>
   );
 };
 
 // Skeleton loader for cards
 export const CardSkeleton = () => {
   return (
-    <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm animate-pulse">
+    <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm">
       <div className="flex items-center space-x-3 mb-3">
         <div className="w-12 h-12 bg-slate-200 dark:bg-slate-700 rounded-xl"></div>
         <div className="space-y-2">
@@ -56,7 +56,7 @@ export const CardSkeleton = () => {
 // Skeleton loader for messages
 export const MessageSkeleton = ({ isRight = false }) => {
   return (
-    <div className={`flex ${isRight ? 'justify-end' : 'justify-start'} animate-pulse`}>
+    <div className={`flex ${isRight ? 'justify-end' : 'justify-start'}`}>
       <div className={`max-w-[75%] p-4 rounded-2xl ${isRight ? 'bg-emerald-100' : 'bg-slate-100'}`}>
         <div className="h-4 w-48 bg-slate-200 rounded mb-2"></div>
         <div className="h-4 w-32 bg-slate-200 rounded"></div>

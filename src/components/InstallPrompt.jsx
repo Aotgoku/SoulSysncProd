@@ -65,7 +65,7 @@ const InstallPrompt = () => {
     <div className="fixed bottom-20 md:bottom-6 left-4 right-4 md:left-auto md:right-6 md:max-w-sm z-50 animate-in slide-in-from-bottom-4 duration-500">
       <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 p-4 flex items-start space-x-3">
         <div className="bg-emerald-100 dark:bg-emerald-900/50 p-2.5 rounded-xl shrink-0">
-          <Smartphone size={20} className="text-emerald-600 dark:text-emerald-400" />
+          <Smartphone size={20} className="text-teal-600 dark:text-teal-400" />
         </div>
         
         <div className="flex-1 min-w-0">
@@ -86,7 +86,7 @@ const InstallPrompt = () => {
           {!isIOS && deferredPrompt && (
             <button
               onClick={handleInstall}
-              className="mt-2.5 flex items-center space-x-1.5 px-4 py-2 bg-emerald-600 text-white rounded-xl font-bold text-xs hover:bg-emerald-700 transition-colors"
+              className="mt-2.5 flex items-center space-x-1.5 px-4 py-2 bg-teal-600 text-white rounded-xl font-bold text-xs hover:bg-teal-700 transition-colors"
             >
               <Download size={14} />
               <span>Install App</span>
