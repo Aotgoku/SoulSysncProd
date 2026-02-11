@@ -54,7 +54,7 @@ const Sidebar = ({ currentView, onNavigate, requestCount = 0 }) => {
             icon={item.icon} 
             label={item.label}
             badge={item.badge}
-            active={currentView === item.id || (item.id === 'dashboard' && currentView === 'matches') || (item.id === 'friends' && currentView === 'friends')}
+            active={currentView === item.id || (item.id === 'chat' && currentView === 'matches')}
             onClick={() => onNavigate(item.id)}
           />
         ))}
