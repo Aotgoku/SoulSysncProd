@@ -5,7 +5,8 @@ import { pcmToWav } from '../utils/helpers';
 
 const AIBuddy = () => {
   const [aiChat, setAiChat] = useState([
-    { role: 'bot', text: 'I'm here to listen.' }
+   { role: 'bot', text: "I'm here to listen." }
+
   ]);
   const [aiInput, setAiInput] = useState('');
   const [isAiLoading, setIsAiLoading] = useState(false);
