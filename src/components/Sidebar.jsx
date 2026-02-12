@@ -7,7 +7,7 @@ const SidebarItem = ({ icon: Icon, label, path, active, onClick, badge }) => (
   <button
     onClick={onClick}
     className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition-all relative ${
-      active ? 'bg-teal-600 text-white shadow-lg' : 'text-slate-600 dark:text-slate-300 hover:bg-teal-50 dark:hover:bg-slate-700'
+      active ? 'bg-violet-600 text-white shadow-lg shadow-violet-500/50' : 'text-slate-600 dark:text-slate-300 hover:bg-violet-50 dark:hover:bg-violet-900/20'
     }`}
   >
     <Icon size={20} />
@@ -39,7 +39,7 @@ const Sidebar = ({ currentView, onNavigate, requestCount = 0 }) => {
     <aside className="w-64 bg-white dark:bg-slate-800 border-r border-slate-200 dark:border-slate-700 p-6 hidden md:flex flex-col">
       {/* Logo */}
       <div 
-        className="flex items-center space-x-2 mb-10 text-teal-600 cursor-pointer" 
+        className="flex items-center space-x-2 mb-10 text-violet-600 cursor-pointer" 
         onClick={() => onNavigate('dashboard')}
       >
         <Heart fill="currentColor" size={28} />
@@ -72,7 +72,7 @@ const Sidebar = ({ currentView, onNavigate, requestCount = 0 }) => {
       {/* User Profile Card */}
       <div 
         onClick={() => onNavigate('settings')} 
-        className="mt-auto p-4 bg-emerald-50 dark:bg-emerald-900/30 rounded-2xl border border-emerald-100 dark:border-emerald-800 cursor-pointer hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition-colors"
+        className="mt-auto p-4 bg-violet-50 dark:bg-violet-900/30 rounded-2xl border border-violet-100 dark:border-violet-800 cursor-pointer hover:bg-violet-100 dark:hover:bg-violet-900/50 transition-colors"
       >
         <div className="flex items-center space-x-3">
           <img 
@@ -82,8 +82,8 @@ const Sidebar = ({ currentView, onNavigate, requestCount = 0 }) => {
           />
           <div className="overflow-hidden">
             <p className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">{user.name}</p>
-            <div className="flex items-center text-[9px] text-teal-600 dark:text-teal-400 font-bold">
-              <span className="w-1.5 h-1.5 bg-teal-500 rounded-full mr-1"></span>
+            <div className="flex items-center text-[9px] text-violet-600 dark:text-violet-400 font-bold">
+              <span className="w-1.5 h-1.5 bg-violet-500 rounded-full mr-1"></span>
               {user.isGuest ? 'Guest' : 'Member'}
             </div>
           </div>

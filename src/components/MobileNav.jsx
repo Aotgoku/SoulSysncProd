@@ -23,7 +23,7 @@ const MobileNav = ({ currentView, onNavigate, requestCount = 0 }) => {
               onClick={() => onNavigate(item.id)}
               className={`flex flex-col items-center justify-center py-2 px-3 rounded-xl transition-all min-w-[56px] relative ${
                 isActive
-                  ? 'text-teal-600 dark:text-teal-400'
+                  ? 'text-violet-600 dark:text-violet-400'
                   : 'text-slate-400 dark:text-slate-500'
               }`}
             >
@@ -38,12 +38,12 @@ const MobileNav = ({ currentView, onNavigate, requestCount = 0 }) => {
                 </span>
               )}
               <span className={`text-[10px] mt-0.5 font-semibold ${
-                isActive ? 'text-teal-600 dark:text-teal-400' : ''
+                isActive ? 'text-violet-600 dark:text-violet-400' : ''
               }`}>
                 {item.label}
               </span>
               {isActive && (
-                <span className="w-1 h-1 bg-teal-500 rounded-full mt-0.5" />
+                <span className="w-1 h-1 bg-violet-500 rounded-full mt-0.5" />
               )}
             </button>
           );
