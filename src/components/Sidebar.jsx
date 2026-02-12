@@ -36,10 +36,10 @@ const Sidebar = ({ currentView, onNavigate, requestCount = 0 }) => {
   ];
 
   return (
-    <aside className="w-64 bg-white dark:bg-slate-800 border-r border-slate-200 dark:border-slate-700 p-6 hidden md:flex flex-col">
+    <aside className="w-64 bg-slate-50 dark:bg-slate-900 border-r border-slate-200 dark:border-violet-900/40 p-6 hidden md:flex flex-col">
       {/* Logo */}
       <div 
-        className="flex items-center space-x-2 mb-10 text-violet-600 cursor-pointer" 
+        className="flex items-center space-x-2 mb-10 text-violet-600 dark:text-violet-400 cursor-pointer hover:text-violet-700 dark:hover:text-violet-300 transition-colors" 
         onClick={() => onNavigate('dashboard')}
       >
         <Heart fill="currentColor" size={28} />
@@ -63,16 +63,16 @@ const Sidebar = ({ currentView, onNavigate, requestCount = 0 }) => {
       {/* Dark Mode Toggle */}
       <button
         onClick={toggleDarkMode}
-        className="flex items-center space-x-3 px-4 py-3 rounded-xl mb-4 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-all"
+        className="flex items-center space-x-3 px-4 py-3 rounded-xl mb-4 text-slate-600 dark:text-slate-300 hover:bg-violet-50 dark:hover:bg-violet-900/20 transition-all"
       >
-        {darkMode ? <Sun size={20} className="text-amber-400" /> : <Moon size={20} />}
+        {darkMode ? <Sun size={20} className="text-amber-400" /> : <Moon size={20} className="text-violet-500" />}
         <span className="font-medium text-sm">{darkMode ? 'Light Mode' : 'Dark Mode'}</span>
       </button>
 
       {/* User Profile Card */}
       <div 
         onClick={() => onNavigate('settings')} 
-        className="mt-auto p-4 bg-violet-50 dark:bg-violet-900/30 rounded-2xl border border-violet-100 dark:border-violet-800 cursor-pointer hover:bg-violet-100 dark:hover:bg-violet-900/50 transition-colors"
+        className="mt-auto p-4 bg-violet-50 dark:bg-violet-900/20 rounded-2xl border border-violet-200 dark:border-violet-800/50 cursor-pointer hover:bg-violet-100 dark:hover:bg-violet-900/30 transition-all shadow-sm hover:shadow-md"
       >
         <div className="flex items-center space-x-3">
           <img 
