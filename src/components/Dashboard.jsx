@@ -14,39 +14,54 @@ const Dashboard = ({
 }) => {
   return (
     <div className="max-w-4xl mx-auto space-y-8 animate-in fade-in duration-500">
-      {/* Main Matching Card */}
-      <div className="bg-slate-900 rounded-2xl md:rounded-[2.5rem] p-5 md:p-10 text-white shadow-2xl relative overflow-hidden group">
+      {/* Main Matching Card - Violet Etheria Premium Hero */}
+      <div className="bg-gradient-to-br from-violet-600 via-violet-500 to-purple-600 rounded-2xl md:rounded-[2.5rem] p-6 md:p-12 text-white shadow-2xl relative overflow-hidden">
+        {/* Ambient Glowing Orbs */}
+        <div className="absolute top-0 left-0 w-64 h-64 bg-violet-400/30 rounded-full blur-3xl animate-pulse"></div>
+        <div className="absolute bottom-0 right-0 w-96 h-96 bg-purple-400/20 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }}></div>
+        
         {isMatching ? (
-          <div className="relative z-10 flex flex-col items-center justify-center py-10">
-            <Zap size={48} className="text-emerald-400 mb-4" />
-            <h3 className="text-2xl font-bold mb-2">{matchingStatus}</h3>
-            <p className="text-slate-400 text-sm">
+          <div className="relative z-10 flex flex-col items-center justify-center py-12">
+            <Zap size={56} className="text-violet-200 mb-6 drop-shadow-glow" />
+            <h3 className="text-3xl md:text-4xl font-bold mb-3 text-white drop-shadow-lg">{matchingStatus}</h3>
+            <p className="text-violet-100 text-base">
               Cross-referencing {onlineCount} active profiles...
             </p>
           </div>
         ) : (
           <div className="relative z-10">
-            <div className="flex items-center space-x-2 text-emerald-400 mb-4 font-bold text-xs">
-              <Sparkles size={16} />
+            <div className="flex items-center space-x-2 text-violet-200 mb-6 font-bold text-sm">
+              <Sparkles size={18} className="animate-pulse" />
               <span>Intelligent Matching</span>
             </div>
-            <h3 className="text-2xl md:text-4xl font-bold mb-4 leading-tight">
-              Find someone who<br/>truly understands.
+            
+            {/* Emotional Premium Headline */}
+            <h3 className="text-3xl md:text-5xl font-bold mb-4 leading-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-violet-50 to-white drop-shadow-2xl">
+              You're not alone.<br/>Connect with someone who gets it.
             </h3>
-            <p className="text-slate-400 max-w-md mb-8 leading-relaxed font-medium">
+            
+            {/* Emotional Tagline with Heart */}
+            <div className="flex items-center space-x-2 mb-8">
+              <svg className="w-5 h-5 text-pink-300" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clipRule="evenodd" />
+              </svg>
+              <span className="text-violet-100 text-sm font-semibold">Safe · Anonymous · Compassionate</span>
+            </div>
+            
+            <p className="text-violet-50/90 max-w-lg mb-8 leading-relaxed font-medium text-base">
               Select how you'd like to connect. Our engine ensures anonymity and safety at every step.
             </p>
             
-            {/* Interest Room Filters */}
-            <div className="flex flex-wrap gap-2 mb-4">
+            {/* Interest Room Filters - Glass Morphism */}
+            <div className="flex flex-wrap gap-2 mb-6">
               {INTEREST_TAGS.slice(0, 6).map(tag => (
                 <button
                   key={tag}
                   onClick={() => setActiveRoom(tag)}
-                  className={`px-4 py-2 rounded-full text-xs font-bold ${
+                  className={`px-4 py-2.5 rounded-full text-xs font-bold transition-all duration-300 backdrop-blur-sm border ${
                     activeRoom === tag 
-                      ? "bg-teal-600 text-white" 
-                      : "bg-slate-200 text-slate-700"
+                      ? "bg-teal-500 text-white shadow-lg shadow-teal-500/50 border-teal-400 scale-105" 
+                      : "bg-white/20 text-white border-white/30 hover:bg-white/30"
                   }`}
                 >
                   {tag}
@@ -54,41 +69,42 @@ const Dashboard = ({
               ))}
               <button
                 onClick={() => setActiveRoom(null)}
-                className="px-4 py-2 rounded-full text-xs font-bold bg-slate-300"
+                className="px-4 py-2.5 rounded-full text-xs font-bold bg-white/20 text-white border border-white/30 backdrop-blur-sm hover:bg-white/30 transition-all duration-300"
               >
                 All
               </button>
             </div>
 
-            {/* Action Buttons */}
+            {/* Action Buttons - Shadow Glow */}
             <div className="flex flex-col sm:flex-row gap-4">
               <button 
                 onClick={onFindMatch}
-                className="bg-teal-500 text-white px-5 py-3 md:px-8 md:py-4 rounded-2xl font-bold hover:bg-teal-600 transition-all flex items-center justify-center space-x-3 shadow-lg shadow-teal-900/20"
+                className="bg-white text-violet-700 px-6 py-4 md:px-10 md:py-5 rounded-2xl font-bold hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center space-x-3 shadow-2xl shadow-white/20 text-base"
               >
-                <Zap size={20} />
+                <Zap size={22} />
                 <span>Match by Interest</span>
               </button>
 
               <button 
                 onClick={() => onStartMatchProcess('serendipity')} 
-                className="bg-slate-800 text-emerald-400 border border-slate-700 px-5 py-3 md:px-8 md:py-4 rounded-2xl font-bold hover:bg-slate-700 transition-all flex items-center justify-center space-x-3"
+                className="bg-white/10 text-white border-2 border-white/30 backdrop-blur-md px-6 py-4 md:px-10 md:py-5 rounded-2xl font-bold hover:bg-white/20 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center space-x-3 text-base"
               >
-                <Ghost size={20} />
+                <Ghost size={22} />
                 <span>Serendipity Mode</span>
               </button>
             </div>
           </div>
         )}
         
-        {/* Background Animation */}
-        <div className="absolute right-0 bottom-0 opacity-10 pointer-events-none p-4 flex items-end space-x-1 h-32">
-          {[...Array(15)].map((_, i) => (
+        {/* Pulse Visualization - Violet Bars */}
+        <div className="absolute right-4 md:right-8 bottom-4 md:bottom-8 opacity-20 pointer-events-none flex items-end space-x-1 h-24 md:h-32">
+          {[...Array(12)].map((_, i) => (
             <div 
               key={i} 
-              className="w-1 bg-emerald-400 rounded-full" 
+              className="w-1.5 md:w-2 bg-violet-200 rounded-full shadow-lg" 
               style={{ 
-                height: `${30 + (i * 4)}%`
+                height: `${35 + (i * 5)}%`,
+                opacity: 0.3 + (i * 0.06)
               }}
             />
           ))}
