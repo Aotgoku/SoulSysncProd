@@ -429,18 +429,31 @@ const AppContent = () => {
           onEmergencyClick={handleEmergencyClick}
         />
 
-        <div className="flex-1 overflow-y-auto p-6 md:p-8 pb-24 md:pb-8 dark:bg-slate-900">
+        <div className={`flex-1 overflow-y-auto p-6 md:p-8 pb-24 md:pb-8 ${
+          view === 'dashboard' 
+            ? 'bg-gradient-to-br from-violet-950 via-purple-950 to-slate-950 relative' 
+            : 'dark:bg-slate-900'
+        }`}>
           {view === 'dashboard' && (
-            <Dashboard
-              isMatching={isMatching}
-              matchingStatus={matchingStatus}
-              onlineCount={onlineCount}
-              activeRoom={activeRoom}
-              setActiveRoom={setActiveRoom}
-              onFindMatch={findMatch}
-              onStartMatchProcess={startMatchProcess}
-              onNavigateToAI={() => setView('ai-buddy')}
-            />
+            <>
+              {/* Radial Glow Behind Hero */}
+              <div className="absolute inset-0 overflow-hidden pointer-events-none">
+                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[600px] bg-violet-500/10 rounded-full blur-[100px]"></div>
+              </div>
+              
+              <div className="relative z-10">
+                <Dashboard
+                  isMatching={isMatching}
+                  matchingStatus={matchingStatus}
+                  onlineCount={onlineCount}
+                  activeRoom={activeRoom}
+                  setActiveRoom={setActiveRoom}
+                  onFindMatch={findMatch}
+                  onStartMatchProcess={startMatchProcess}
+                  onNavigateToAI={() => setView('ai-buddy')}
+                />
+              </div>
+            </>
           )}
 
           {view === 'ai-buddy' && <AIBuddy />}
