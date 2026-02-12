@@ -116,3 +116,28 @@ button, nav, .no-select {
     overscroll-behavior: none;
   }
 }
+
+/* ========================================
+   Violet Etheria Premium: Hero Depth
+   ======================================== */
+
+/* Radial Gradient Utility */
+.bg-gradient-radial {
+  background-image: radial-gradient(circle at center, var(--tw-gradient-stops));
+}
+
+/* Subtle Gradient Shift Animation */
+@keyframes gradient-shift {
+  0%, 100% {
+    opacity: 0.3;
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    opacity: 0.5;
+    transform: translateY(-10px) scale(1.05);
+  }
+}
+
+.animate-gradient-shift {
+  animation: gradient-shift 15s ease-in-out infinite;
+}

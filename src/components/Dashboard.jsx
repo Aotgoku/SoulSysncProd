@@ -15,10 +15,16 @@ const Dashboard = ({
   return (
     <div className="max-w-4xl mx-auto space-y-8 animate-in fade-in duration-500">
       {/* Main Matching Card - Violet Etheria Premium Hero */}
-      <div className="bg-gradient-to-br from-violet-600 via-violet-500 to-purple-600 rounded-2xl md:rounded-[2.5rem] p-6 md:p-12 text-white shadow-2xl relative overflow-hidden">
+      <div className="bg-gradient-to-br from-violet-600 via-violet-500 to-purple-600 rounded-2xl md:rounded-[2.5rem] p-6 md:p-12 text-white shadow-2xl relative overflow-hidden" style={{ boxShadow: 'inset 0 1px 2px rgba(255, 255, 255, 0.15), 0 25px 50px -12px rgba(124, 58, 237, 0.5)' }}>
+        {/* Layered Radial Gradient Overlay */}
+        <div className="absolute inset-0 bg-gradient-radial from-violet-400/20 via-transparent to-purple-900/40 pointer-events-none"></div>
+        
         {/* Ambient Glowing Orbs */}
         <div className="absolute top-0 left-0 w-64 h-64 bg-violet-400/30 rounded-full blur-3xl animate-pulse"></div>
         <div className="absolute bottom-0 right-0 w-96 h-96 bg-purple-400/20 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }}></div>
+        
+        {/* Subtle Animated Gradient Shift */}
+        <div className="absolute inset-0 bg-gradient-to-tr from-pink-500/10 via-transparent to-indigo-500/10 animate-gradient-shift pointer-events-none"></div>
         
         {isMatching ? (
           <div className="relative z-10 flex flex-col items-center justify-center py-12">
@@ -36,7 +42,7 @@ const Dashboard = ({
             </div>
             
             {/* Emotional Premium Headline */}
-            <h3 className="text-3xl md:text-5xl font-bold mb-4 leading-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-violet-50 to-white drop-shadow-2xl">
+            <h3 className="text-3xl md:text-5xl font-bold mb-4 leading-tight text-white drop-shadow-2xl" style={{ textShadow: '0 2px 10px rgba(0, 0, 0, 0.3), 0 0 30px rgba(255, 255, 255, 0.1)' }}>
               You're not alone.<br/>Connect with someone who gets it.
             </h3>
             
@@ -79,7 +85,8 @@ const Dashboard = ({
             <div className="flex flex-col sm:flex-row gap-4">
               <button 
                 onClick={onFindMatch}
-                className="bg-white text-violet-700 px-6 py-4 md:px-10 md:py-5 rounded-2xl font-bold hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center space-x-3 shadow-2xl shadow-white/20 text-base"
+                className="bg-white text-violet-700 px-6 py-4 md:px-10 md:py-5 rounded-2xl font-bold hover:scale-[1.02] hover:shadow-[0_20px_60px_-15px_rgba(255,255,255,0.4)] active:scale-[0.98] transition-all flex items-center justify-center space-x-3 text-base"
+                style={{ boxShadow: '0 10px 40px -10px rgba(255, 255, 255, 0.2), 0 0 20px rgba(255, 255, 255, 0.1)' }}
               >
                 <Zap size={22} />
                 <span>Match by Interest</span>
