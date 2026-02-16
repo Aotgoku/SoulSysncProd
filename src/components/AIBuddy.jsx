@@ -210,11 +210,27 @@ const AIBuddy = () => {
   };
 
   return (
-    <div className="max-w-3xl mx-auto h-[calc(75vh-60px)] md:h-[75vh] flex flex-col bg-white dark:bg-slate-800 rounded-xl md:rounded-[2.5rem] border border-slate-100 dark:border-slate-700 shadow-xl overflow-hidden animate-in slide-in-from-bottom-4">
+    <div className="w-full h-[calc(100dvh-160px)] md:h-[88vh] flex flex-col
+bg-gradient-to-br from-violet-50 via-white to-indigo-50
+dark:from-slate-950 dark:via-slate-900 dark:to-slate-950
+backdrop-blur-2xl
+rounded-none md:rounded-[2.5rem]
+border border-violet-100/40 dark:border-white/5
+shadow-[0_20px_60px_-15px_rgba(124,58,237,0.35)]
+overflow-hidden animate-in fade-in duration-500
+">
       {/* Header */}
-      <div className="bg-teal-600 p-4 md:p-6 flex items-center justify-between text-white">
+      <div className="bg-white/30 dark:bg-white/5
+backdrop-blur-xl
+p-4 md:p-6 flex items-center justify-between
+border-b border-white/20 dark:border-white/5
+text-slate-900 dark:text-white
+">
         <div className="flex items-center space-x-4">
-          <div className="bg-white/20 p-3 rounded-2xl relative">
+          <div className="bg-gradient-to-br from-violet-500 to-indigo-600
+p-3 rounded-2xl relative
+shadow-[0_0_25px_rgba(124,58,237,0.6)]
+">
             <Bot size={24} />
             {isSpeaking && (
               <span className="absolute -top-1 -right-1 flex h-3 w-3">
@@ -240,13 +256,15 @@ const AIBuddy = () => {
       </div>
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto p-6 space-y-4 bg-slate-50/50 dark:bg-slate-900/50">
+      <div className="flex-1 overflow-y-auto px-5 py-6 space-y-5
+bg-transparent
+">
         {aiChat.map((chat, i) => (
           <div key={i} className={`flex ${chat.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-            <div className={`max-w-[85%] p-4 rounded-2xl shadow-sm ${
+            <div className={`max-w-[85%] p-4 rounded-2xl ${
               chat.role === 'user' 
-                ? 'bg-slate-900 text-white rounded-br-none' 
-                : 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-bl-none'
+                ? 'bg-gradient-to-br from-violet-600 to-indigo-600 text-white rounded-br-none shadow-[0_10px_30px_-10px_rgba(124,58,237,0.7)]'
+                : 'bg-white/60 dark:bg-white/5 backdrop-blur-xl text-slate-900 dark:text-slate-100 border border-white/30 dark:border-white/10 rounded-bl-none shadow-[0_10px_25px_-12px_rgba(0,0,0,0.2)]'
             }`}>
               <p className="text-sm leading-relaxed">{chat.text}</p>
             </div>
@@ -266,50 +284,77 @@ const AIBuddy = () => {
       </div>
 
       {/* Input */}
-      <div className="p-4 bg-white dark:bg-slate-800 border-t border-slate-100 dark:border-slate-700 space-y-3">
-        <div className="flex items-center space-x-3">
-          <button 
-            onClick={startListening} 
-            disabled={isListening || isSpeaking} 
-            title={
-              isSpeaking ? "Wait for AI to finish speaking" :
-              !(window.SpeechRecognition || window.webkitSpeechRecognition) ? "Voice not supported in this browser" :
-              "Tap to speak"
-            }
-            className={`p-4 rounded-2xl transition-all shadow-lg ${
-              isListening 
-                ? 'bg-rose-500 text-white' 
-                : isSpeaking
-                  ? 'bg-slate-200 text-slate-400 cursor-not-allowed'
-                  : 'bg-teal-50 text-teal-600 hover:bg-teal-100'
-            }`}
-          >
-            <Mic size={24} />
-          </button>
-          <div className="flex-1 relative">
-            <input 
-              type="text" 
-              value={aiInput} 
-              onChange={(e) => setAiInput(e.target.value)} 
-              onKeyDown={(e) => e.key === 'Enter' && handleAiSubmit(e)} 
-              placeholder={isListening ? "Listening..." : "How can I help you today?"} 
-              maxLength={1000} 
-              className="w-full bg-slate-100 dark:bg-slate-700 border-none rounded-2xl px-5 py-4 text-sm text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-teal-500 shadow-inner" 
-            />
-            <button 
-              onClick={handleAiSubmit} 
-              className="absolute right-3 top-1/2 -translate-y-1/2 p-2 bg-teal-600 text-white rounded-xl hover:bg-teal-700 transition-all"
-            >
-              <Send size={18} />
-            </button>
-          </div>
-        </div>
-        <p className="text-[9px] text-slate-400 text-center font-bold">
-          {isListening ? "Listening to your voice..." : "SoulSync AI is always non-judgmental"}
-        </p>
-      </div>
+      <div className="
+p-4
+bg-white/60 dark:bg-white/5
+backdrop-blur-xl
+border-t border-white/30 dark:border-white/10
+space-y-3
+">
+  <div className="flex items-center space-x-3">
+    <button 
+      onClick={startListening} 
+      disabled={isListening || isSpeaking} 
+      title={
+        isSpeaking ? "Wait for AI to finish speaking" :
+        !(window.SpeechRecognition || window.webkitSpeechRecognition) ? "Voice not supported in this browser" :
+        "Tap to speak"
+      }
+      className={`p-3 rounded-2xl transition-all shadow-lg ${
+        isListening 
+          ? 'bg-red-600 text-white shadow-[0_0_25px_rgba(239,68,68,0.7)]' 
+          : isSpeaking
+            ? 'bg-slate-200 text-slate-400 cursor-not-allowed'
+            : 'bg-white/60 dark:bg-white/10 text-red-600 hover:bg-red-100/50 dark:hover:bg-white/20'
+      }`}
+    >
+      <Mic size={24} />
+    </button>
+
+    <div className="flex-1 relative">
+      <input 
+        type="text" 
+        value={aiInput} 
+        onChange={(e) => setAiInput(e.target.value)} 
+        onKeyDown={(e) => e.key === 'Enter' && handleAiSubmit(e)} 
+        placeholder={isListening ? "Listening..." : "How can I help you today?"} 
+        maxLength={1000} 
+        className="
+        w-full
+        bg-white/70 dark:bg-white/10
+        border border-white/40 dark:border-white/10
+        rounded-2xl pl-5 pr-16 py-4 text-sm
+        text-slate-900 dark:text-slate-100
+        focus:ring-2 focus:ring-violet-500
+        backdrop-blur-xl
+        shadow-inner
+        "
+      />
+
+      <button 
+        onClick={handleAiSubmit} 
+        className="
+        absolute right-3 top-1/2 -translate-y-1/2
+        p-2
+        bg-gradient-to-br from-violet-600 to-indigo-600
+        text-white
+        rounded-xl
+        hover:opacity-90
+        transition-all duration-300
+        shadow-[0_5px_20px_rgba(124,58,237,0.6)]
+        "
+      >
+        <Send size={18} />
+      </button>
     </div>
-  );
+  </div>
+
+  <p className="text-[9px] text-slate-400 text-center font-bold">
+    {isListening ? "Listening to your voice..." : "SoulSync AI is always non-judgmental"}
+  </p>
+</div>
+</div>
+);
 };
 
 export default AIBuddy;
