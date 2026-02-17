@@ -13,10 +13,10 @@ const MobileNav = ({ currentView, onNavigate, requestCount = 0 }) => {
   return (
     <nav
       className="md:hidden fixed bottom-0 left-0 right-0 
-      bg-white/80 dark:bg-slate-900/50 
+      bg-white/75 dark:bg-slate-900/50 
       backdrop-blur-xl 
-      border-t border-slate-200 dark:border-white/10 
-      px-2 py-1 z-50 safe-area-bottom"
+      border-t border-violet-200/60 dark:border-white/10 
+      px-2 py-1 z-50 safe-area-bottom shadow-[0_-4px_20px_-4px_rgba(139,92,246,0.12)]"
     >
       <div className="flex items-center justify-around">
         {navItems.map(item => {

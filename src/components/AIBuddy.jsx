@@ -211,19 +211,19 @@ const AIBuddy = () => {
 
   return (
     <div className="w-full h-[calc(100dvh-160px)] md:h-[88vh] flex flex-col
-bg-gradient-to-br from-violet-50 via-white to-indigo-50
+bg-gradient-to-br from-violet-50/30 via-white/40 to-purple-50/30 
 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950
-backdrop-blur-2xl
+backdrop-blur-xl
 rounded-none md:rounded-[2.5rem]
-border border-violet-100/40 dark:border-white/5
-shadow-[0_20px_60px_-15px_rgba(124,58,237,0.35)]
+border border-violet-200/60 dark:border-white/5
+shadow-[0_20px_60px_-15px_rgba(139,92,246,0.25)]
 overflow-hidden animate-in fade-in duration-500
 ">
       {/* Header */}
-      <div className="bg-white/30 dark:bg-white/5
+      <div className="bg-white/40 dark:bg-white/5
 backdrop-blur-xl
 p-4 md:p-6 flex items-center justify-between
-border-b border-white/20 dark:border-white/5
+border-b border-violet-200/60 dark:border-white/5
 text-slate-900 dark:text-white
 ">
         <div className="flex items-center space-x-4">
@@ -263,8 +263,8 @@ bg-transparent
           <div key={i} className={`flex ${chat.role === 'user' ? 'justify-end' : 'justify-start'}`}>
             <div className={`max-w-[85%] p-4 rounded-2xl ${
               chat.role === 'user' 
-                ? 'bg-gradient-to-br from-violet-600 to-indigo-600 text-white rounded-br-none shadow-[0_10px_30px_-10px_rgba(124,58,237,0.7)]'
-                : 'bg-white/60 dark:bg-white/5 backdrop-blur-xl text-slate-900 dark:text-slate-100 border border-white/30 dark:border-white/10 rounded-bl-none shadow-[0_10px_25px_-12px_rgba(0,0,0,0.2)]'
+                ? 'bg-gradient-to-br from-violet-600 to-indigo-600 text-white rounded-br-none shadow-[0_10px_30px_-10px_rgba(139,92,246,0.7)]'
+                : 'bg-white/60 dark:bg-white/5 backdrop-blur-xl text-slate-900 dark:text-slate-100 border border-violet-200/70 dark:border-white/10 rounded-bl-none shadow-[0_10px_25px_-12px_rgba(100,116,139,0.08)]'
             }`}>
               <p className="text-sm leading-relaxed">{chat.text}</p>
             </div>
@@ -288,7 +288,7 @@ bg-transparent
 p-4
 bg-white/60 dark:bg-white/5
 backdrop-blur-xl
-border-t border-white/30 dark:border-white/10
+border-t border-violet-200/60 dark:border-white/10
 space-y-3
 ">
   <div className="flex items-center space-x-3">
@@ -321,13 +321,14 @@ space-y-3
         maxLength={1000} 
         className="
         w-full
-        bg-white/70 dark:bg-white/10
-        border border-white/40 dark:border-white/10
+        bg-white/50 dark:bg-white/10
+        border border-violet-300/70 dark:border-white/10
         rounded-2xl pl-5 pr-16 py-4 text-sm
         text-slate-900 dark:text-slate-100
-        focus:ring-2 focus:ring-violet-500
-        backdrop-blur-xl
-        shadow-inner
+        placeholder:text-slate-400
+        focus:border-violet-400 focus:ring-2 focus:ring-violet-300/30
+        backdrop-blur-md
+        shadow-[0_1px_8px_-1px_rgba(139,92,246,0.04)]
         "
       />
 
@@ -341,7 +342,7 @@ space-y-3
         rounded-xl
         hover:opacity-90
         transition-all duration-300
-        shadow-[0_5px_20px_rgba(124,58,237,0.6)]
+        shadow-[0_5px_20px_rgba(139,92,246,0.6)]
         "
       >
         <Send size={18} />

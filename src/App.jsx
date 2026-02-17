@@ -24,6 +24,7 @@ import IncomingCallModal from './components/IncomingCallModal';
 import InstallPrompt from './components/InstallPrompt';
 import ErrorBoundary from './components/ErrorBoundary';
 import OfflineBanner from './components/OfflineBanner';
+import AtmosphericBackground from './components/AtmosphericBackground';
 import { FullPageLoader } from './components/LoadingStates';
 
 // Main App Content (wrapped by AuthProvider)
@@ -412,9 +413,32 @@ const AppContent = () => {
     return <OnboardingPage />;
   }
 
+  // Map views to atmospheric variants
+  const getAtmosphericVariant = () => {
+    switch(view) {
+      case 'dashboard':
+        return 'warm';
+      case 'ai-buddy':
+      case 'chat':
+        return 'intimate';
+      case 'matches':
+        return 'open';
+      case 'friends':
+        return 'warm';
+      case 'safety':
+      case 'settings':
+        return 'default';
+      default:
+        return 'default';
+    }
+  };
+
   // Main app layout
   return (
     <div className="flex h-screen bg-slate-50 dark:bg-slate-900 font-sans text-slate-900 dark:text-slate-100 overflow-hidden">
+      {/* Atmospheric Background System - Layered immersive violet environment */}
+      <AtmosphericBackground variant={getAtmosphericVariant()} />
+      
       {/* Offline Detection */}
       <OfflineBanner />
 
@@ -429,31 +453,18 @@ const AppContent = () => {
           onEmergencyClick={handleEmergencyClick}
         />
 
-        <div className={`flex-1 overflow-y-auto p-6 md:p-8 pb-24 md:pb-8 ${
-          view === 'dashboard' 
-            ? 'bg-gradient-to-br from-violet-950 via-purple-950 to-slate-950 relative' 
-            : 'dark:bg-slate-900'
-        }`}>
+        <div className="flex-1 overflow-y-auto p-6 md:p-8 pb-24 md:pb-8 relative">
           {view === 'dashboard' && (
-            <>
-              {/* Radial Glow Behind Hero */}
-              <div className="absolute inset-0 overflow-hidden pointer-events-none">
-                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[600px] bg-violet-500/10 rounded-full blur-[100px]"></div>
-              </div>
-              
-              <div className="relative z-10">
-                <Dashboard
-                  isMatching={isMatching}
-                  matchingStatus={matchingStatus}
-                  onlineCount={onlineCount}
-                  activeRoom={activeRoom}
-                  setActiveRoom={setActiveRoom}
-                  onFindMatch={findMatch}
-                  onStartMatchProcess={startMatchProcess}
-                  onNavigateToAI={() => setView('ai-buddy')}
-                />
-              </div>
-            </>
+            <Dashboard
+              isMatching={isMatching}
+              matchingStatus={matchingStatus}
+              onlineCount={onlineCount}
+              activeRoom={activeRoom}
+              setActiveRoom={setActiveRoom}
+              onFindMatch={findMatch}
+              onStartMatchProcess={startMatchProcess}
+              onNavigateToAI={() => setView('ai-buddy')}
+            />
           )}
 
           {view === 'ai-buddy' && <AIBuddy />}

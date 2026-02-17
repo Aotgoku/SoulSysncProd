@@ -47,7 +47,7 @@ const SafetyCenter = () => {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8 animate-in fade-in duration-500">
+    <div className="max-w-4xl mx-auto space-y-8 animate-in fade-in duration-500 bg-transparent">
       {/* Header */}
       <div className="text-center mb-8">
         <div className="inline-flex items-center justify-center w-16 h-16 bg-teal-100 dark:bg-teal-900/40 rounded-full mb-4">
@@ -167,7 +167,7 @@ const SafetyCenter = () => {
             className={`px-5 py-2.5 rounded-xl font-bold text-sm transition-all ${
               activeCountry === country
                 ? 'bg-teal-600 text-white shadow-lg'
-                : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700'
+                : 'bg-white/60 dark:bg-slate-800 backdrop-blur-lg text-slate-600 dark:text-slate-300 border border-violet-200/70 dark:border-slate-700 hover:bg-white/70 hover:border-violet-300/80 dark:hover:bg-slate-700 shadow-[0_2px_12px_-2px_rgba(139,92,246,0.06)]'
             }`}
           >
             {country === 'India' && '🇮🇳 '}
@@ -179,7 +179,7 @@ const SafetyCenter = () => {
       </div>
 
       {/* Crisis Resources */}
-      <div className="bg-white dark:bg-slate-800 rounded-2xl md:rounded-[2rem] border border-slate-200 dark:border-slate-700 p-4 md:p-8 shadow-sm">
+      <div className="bg-white/60 dark:bg-slate-800 backdrop-blur-xl rounded-2xl md:rounded-[2rem] border border-violet-200/70 dark:border-slate-700 p-4 md:p-8 shadow-[0_10px_40px_-15px_rgba(139,92,246,0.25)]">
         <h3 className="font-bold text-slate-800 dark:text-slate-100 text-xl mb-6 flex items-center">
           <Heart size={20} className="mr-2 text-teal-500" />
           {activeCountry === 'India' ? '🇮🇳 India' : activeCountry === 'USA' ? '🇺🇸 USA' : '🌍 International'} Crisis Resources
@@ -189,7 +189,7 @@ const SafetyCenter = () => {
           {filteredResources.map((resource, index) => (
             <div 
               key={index}
-              className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-4 bg-slate-50 dark:bg-slate-700/50 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
+              className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-4 bg-white/50 dark:bg-slate-700/50 backdrop-blur-md rounded-xl hover:bg-white/60 hover:border-violet-300/70 dark:hover:bg-slate-700 transition-all border border-violet-200/60 dark:border-slate-600/50 shadow-[0_1px_6px_-1px_rgba(139,92,246,0.04)]"
             >
               <div className="flex items-center space-x-4">
                 <div className={`p-2 rounded-lg ${
@@ -250,7 +250,7 @@ const SafetyCenter = () => {
 
       {/* Safety Features */}
       <div className="grid md:grid-cols-2 gap-6">
-        <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-6 shadow-sm">
+        <div className="bg-white/60 dark:bg-slate-800 backdrop-blur-lg rounded-2xl border border-violet-200/70 dark:border-slate-700 p-6 shadow-[0_2px_12px_-2px_rgba(139,92,246,0.06)]">
           <div className="bg-blue-100 dark:bg-blue-900/40 w-12 h-12 rounded-xl flex items-center justify-center mb-4">
             <ShieldCheck size={24} className="text-blue-600 dark:text-blue-400" />
           </div>
@@ -260,7 +260,7 @@ const SafetyCenter = () => {
           </p>
         </div>
 
-        <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-6 shadow-sm">
+        <div className="bg-white/60 dark:bg-slate-800 backdrop-blur-lg rounded-2xl border border-violet-200/70 dark:border-slate-700 p-6 shadow-[0_2px_12px_-2px_rgba(139,92,246,0.06)]">
           <div className="bg-purple-100 dark:bg-purple-900/40 w-12 h-12 rounded-xl flex items-center justify-center mb-4">
             <MessageCircle size={24} className="text-purple-600 dark:text-purple-400" />
           </div>
@@ -270,7 +270,7 @@ const SafetyCenter = () => {
           </p>
         </div>
 
-        <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-6 shadow-sm">
+        <div className="bg-white/60 dark:bg-slate-800 backdrop-blur-lg rounded-2xl border border-violet-200/70 dark:border-slate-700 p-6 shadow-[0_2px_12px_-2px_rgba(139,92,246,0.06)]">
           <div className="bg-amber-100 dark:bg-amber-900/40 w-12 h-12 rounded-xl flex items-center justify-center mb-4">
             <MapPin size={24} className="text-amber-600 dark:text-amber-400" />
           </div>
@@ -280,7 +280,7 @@ const SafetyCenter = () => {
           </p>
         </div>
 
-        <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-6 shadow-sm">
+        <div className="bg-white/60 dark:bg-slate-800 backdrop-blur-lg rounded-2xl border border-violet-200/70 dark:border-slate-700 p-6 shadow-[0_2px_12px_-2px_rgba(139,92,246,0.06)]">
           <div className="bg-rose-100 dark:bg-rose-900/40 w-12 h-12 rounded-xl flex items-center justify-center mb-4">
             <Heart size={24} className="text-rose-600 dark:text-rose-400" />
           </div>

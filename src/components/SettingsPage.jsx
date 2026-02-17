@@ -16,8 +16,8 @@ const SettingsPage = ({ onNavigate }) => {
   };
 
   return (
-    <div className="max-w-3xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4">
-      <div className="bg-white dark:bg-slate-800 rounded-2xl md:rounded-[2.5rem] border border-slate-200 dark:border-slate-700 p-5 md:p-10 shadow-sm relative overflow-hidden">
+    <div className="max-w-3xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4 bg-transparent">
+      <div className="bg-white/60 dark:bg-slate-800 backdrop-blur-xl rounded-2xl md:rounded-[2.5rem] border border-violet-200/70 dark:border-slate-700 p-5 md:p-10 shadow-[0_10px_40px_-15px_rgba(139,92,246,0.25)] relative overflow-hidden">
         {/* Profile Header */}
         <div className="flex items-center space-x-4 md:space-x-8 mb-6 md:mb-10 relative z-10">
           <div className="relative group">

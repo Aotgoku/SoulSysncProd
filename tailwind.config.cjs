@@ -60,6 +60,9 @@ module.exports = {
       animation: {
         'in': 'fadeIn 0.3s ease-out',
         'pulse-glow': 'pulseGlow 2s ease-in-out infinite',
+        'ambient-drift-1': 'ambientDrift1 40s ease-in-out infinite',
+        'ambient-drift-2': 'ambientDrift2 50s ease-in-out infinite',
+        'ambient-drift-3': 'ambientDrift3 60s ease-in-out infinite',
       },
       
       keyframes: {
@@ -70,6 +73,44 @@ module.exports = {
         pulseGlow: {
           '0%, 100%': { opacity: '0.4' },
           '50%': { opacity: '0.8' },
+        },
+        ambientDrift1: {
+          '0%, 100%': { 
+            transform: 'translate(-20%, -20%) scale(1)',
+            opacity: '1'
+          },
+          '33%': { 
+            transform: 'translate(-18%, -22%) scale(1.05)',
+            opacity: '0.8'
+          },
+          '66%': { 
+            transform: 'translate(-22%, -18%) scale(0.95)',
+            opacity: '0.9'
+          },
+        },
+        ambientDrift2: {
+          '0%, 100%': { 
+            transform: 'translate(20%, 20%) scale(1)',
+            opacity: '1'
+          },
+          '33%': { 
+            transform: 'translate(22%, 18%) scale(1.08)',
+            opacity: '0.85'
+          },
+          '66%': { 
+            transform: 'translate(18%, 22%) scale(0.92)',
+            opacity: '0.95'
+          },
+        },
+        ambientDrift3: {
+          '0%, 100%': { 
+            transform: 'translate(-50%, -50%) scale(1) rotate(0deg)',
+            opacity: '1'
+          },
+          '50%': { 
+            transform: 'translate(-48%, -52%) scale(1.1) rotate(2deg)',
+            opacity: '0.8'
+          },
         },
       },
     },

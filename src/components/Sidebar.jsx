@@ -36,7 +36,7 @@ const Sidebar = ({ currentView, onNavigate, requestCount = 0 }) => {
   ];
 
   return (
-    <aside className="w-64 bg-slate-50 dark:bg-slate-900 border-r border-slate-200 dark:border-violet-900/40 p-6 hidden md:flex flex-col">
+    <aside className="w-64 bg-white/70 dark:bg-slate-900 backdrop-blur-xl border-r border-violet-200/60 dark:border-violet-900/40 p-6 hidden md:flex flex-col shadow-[4px_0_20px_-4px_rgba(139,92,246,0.08)]">
       {/* Logo */}
       <div 
         className="flex items-center space-x-2 mb-10 text-violet-600 dark:text-violet-400 cursor-pointer hover:text-violet-700 dark:hover:text-violet-300 transition-colors" 
@@ -72,7 +72,7 @@ const Sidebar = ({ currentView, onNavigate, requestCount = 0 }) => {
       {/* User Profile Card */}
       <div 
         onClick={() => onNavigate('settings')} 
-        className="mt-auto p-4 bg-violet-50 dark:bg-violet-900/20 rounded-2xl border border-violet-200 dark:border-violet-800/50 cursor-pointer hover:bg-violet-100 dark:hover:bg-violet-900/30 transition-all shadow-sm hover:shadow-md"
+        className="mt-auto p-4 bg-violet-100/60 dark:bg-violet-900/20 backdrop-blur-md rounded-2xl border border-violet-200/70 dark:border-violet-800/50 cursor-pointer hover:bg-violet-100/80 dark:hover:bg-violet-900/30 transition-all shadow-sm hover:shadow-md"
       >
         <div className="flex items-center space-x-3">
           <img 

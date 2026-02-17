@@ -141,3 +141,26 @@ button, nav, .no-select {
 .animate-gradient-shift {
   animation: gradient-shift 15s ease-in-out infinite;
 }
+
+/* ========================================
+   Phase 5A: Reduced Motion Accessibility
+   Respect user motion preferences
+   ======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  
+  /* Disable atmospheric drift animations for accessibility */
+  .animate-ambient-drift-1,
+  .animate-ambient-drift-2,
+  .animate-ambient-drift-3,
+  .animate-gradient-shift {
+    animation: none !important;
+  }
+}

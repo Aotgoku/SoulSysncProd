@@ -76,7 +76,7 @@ const FriendsPage = ({ friendships, onlineUsers, onSelectPeer, incomingRequests 
   const totalCount = friendProfiles.length;
 
   return (
-    <div className="max-w-3xl mx-auto animate-in fade-in duration-300">
+    <div className="max-w-3xl mx-auto animate-in fade-in duration-300 bg-transparent">
       {/* Header */}
       <div className="mb-8">
         <h2 className="text-3xl font-bold text-slate-800 dark:text-slate-100 tracking-tight">
@@ -96,7 +96,7 @@ const FriendsPage = ({ friendships, onlineUsers, onSelectPeer, incomingRequests 
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search friends..."
-            className="w-full pl-11 pr-4 py-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all"
+            className="w-full pl-11 pr-4 py-3 bg-white/50 dark:bg-slate-800 backdrop-blur-md border border-violet-300/70 dark:border-slate-700 rounded-2xl text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:border-violet-400 focus:ring-2 focus:ring-violet-300/30 transition-all shadow-[0_1px_8px_-1px_rgba(139,92,246,0.04)]"
           />
         </div>
         <div className="flex flex-wrap gap-2">
@@ -107,7 +107,7 @@ const FriendsPage = ({ friendships, onlineUsers, onSelectPeer, incomingRequests 
               className={`px-4 py-2 rounded-xl text-xs font-bold uppercase transition-all ${
                 filter === f
                   ? 'bg-teal-600 text-white shadow-lg'
-                  : 'bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:border-emerald-300'
+                  : 'bg-white/60 dark:bg-slate-800 backdrop-blur-lg text-slate-500 dark:text-slate-400 border border-violet-200/70 dark:border-slate-700 hover:border-violet-300/80 shadow-[0_2px_12px_-2px_rgba(139,92,246,0.06)]'
               }`}
             >
               {f === 'online' && `Online (${onlineCount})`}
@@ -172,7 +172,7 @@ const FriendsPage = ({ friendships, onlineUsers, onSelectPeer, incomingRequests 
           {filteredFriends.map(friend => (
             <div
               key={friend.id}
-              className="flex items-center justify-between p-4 bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 hover:border-teal-200 dark:hover:border-teal-700 hover:shadow-md transition-all group"
+              className="flex items-center justify-between p-4 bg-white/60 dark:bg-slate-800 backdrop-blur-lg rounded-2xl border border-violet-200/70 dark:border-slate-700 hover:border-violet-300/80 hover:shadow-[0_4px_16px_-2px_rgba(139,92,246,0.1)] transition-all group shadow-[0_2px_12px_-2px_rgba(139,92,246,0.06)]"
             >
               <div className="flex items-center space-x-4">
                 {/* Avatar with status indicator */}
@@ -287,8 +287,8 @@ const FriendsPage = ({ friendships, onlineUsers, onSelectPeer, incomingRequests 
 
       {/* Remove Friend Confirmation Modal */}
       {confirmRemove && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white dark:bg-slate-800 rounded-2xl p-6 max-w-sm w-full shadow-2xl">
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-white/70 dark:bg-slate-800 backdrop-blur-xl rounded-2xl p-6 max-w-sm w-full shadow-2xl border border-violet-200/70 dark:border-slate-700">
             <h3 className="text-xl font-bold text-slate-800 dark:text-slate-100 mb-3">
               Remove Friend?
             </h3>
