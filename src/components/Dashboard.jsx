@@ -64,7 +64,7 @@ const Dashboard = ({
                 <button
                   key={tag}
                   onClick={() => setActiveRoom(tag)}
-                  className={`px-4 py-2.5 rounded-full text-xs font-bold transition-all duration-300 backdrop-blur-sm border ${
+                  className={`px-4 py-2.5 rounded-full text-xs font-bold transition-all duration-standard backdrop-blur-sm border focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 focus-visible:ring-offset-2 ${
                     activeRoom === tag 
                       ? "bg-teal-500 text-white shadow-lg shadow-teal-500/50 border-teal-400 scale-105" 
                       : "bg-white/20 text-white border-white/30 hover:bg-white/30"
@@ -75,7 +75,7 @@ const Dashboard = ({
               ))}
               <button
                 onClick={() => setActiveRoom(null)}
-                className="px-4 py-2.5 rounded-full text-xs font-bold bg-white/20 text-white border border-white/30 backdrop-blur-sm hover:bg-white/30 transition-all duration-300"
+                className="px-4 py-2.5 rounded-full text-xs font-bold bg-white/20 text-white border border-white/30 backdrop-blur-sm hover:bg-white/30 transition-all duration-standard focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-offset-2"
               >
                 All
               </button>
@@ -85,8 +85,7 @@ const Dashboard = ({
             <div className="flex flex-col sm:flex-row gap-4">
               <button 
                 onClick={onFindMatch}
-                className="bg-white text-violet-700 px-6 py-4 md:px-10 md:py-5 rounded-2xl font-bold hover:scale-[1.02] hover:shadow-[0_20px_60px_-15px_rgba(255,255,255,0.4)] active:scale-[0.98] transition-all flex items-center justify-center space-x-3 text-base"
-                style={{ boxShadow: '0 10px 40px -10px rgba(255, 255, 255, 0.2), 0 0 20px rgba(255, 255, 255, 0.1)' }}
+                className="bg-white text-violet-700 px-6 py-4 md:px-10 md:py-5 rounded-2xl font-bold hover:scale-[1.02] shadow-elevation-3 hover:shadow-elevation-3-hover active:scale-[0.98] transition-all duration-standard flex items-center justify-center space-x-3 text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2"
               >
                 <Zap size={22} />
                 <span>Match by Interest</span>
@@ -94,7 +93,7 @@ const Dashboard = ({
 
               <button 
                 onClick={() => onStartMatchProcess('serendipity')} 
-                className="bg-white/10 text-white border-2 border-white/30 backdrop-blur-md px-6 py-4 md:px-10 md:py-5 rounded-2xl font-bold hover:bg-white/20 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center space-x-3 text-base"
+                className="bg-white/10 text-white border-2 border-white/30 backdrop-blur-md px-6 py-4 md:px-10 md:py-5 rounded-2xl font-bold hover:bg-white/20 hover:scale-[1.02] active:scale-[0.98] transition-all duration-standard flex items-center justify-center space-x-3 text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-offset-2"
               >
                 <Ghost size={22} />
                 <span>Serendipity Mode</span>

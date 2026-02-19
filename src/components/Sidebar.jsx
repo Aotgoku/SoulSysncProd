@@ -6,7 +6,8 @@ import { useTheme } from '../contexts/ThemeContext';
 const SidebarItem = ({ icon: Icon, label, path, active, onClick, badge }) => (
   <button
     onClick={onClick}
-    className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition-all relative ${
+    aria-current={active ? 'page' : undefined}
+    className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-standard ease-smooth relative hover:scale-[1.02] active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 ${
       active ? 'bg-violet-600 text-white shadow-lg shadow-violet-500/50' : 'text-slate-600 dark:text-slate-300 hover:bg-violet-50 dark:hover:bg-violet-900/20'
     }`}
   >
@@ -36,7 +37,7 @@ const Sidebar = ({ currentView, onNavigate, requestCount = 0 }) => {
   ];
 
   return (
-    <aside className="w-64 bg-white/70 dark:bg-slate-900 backdrop-blur-xl border-r border-violet-200/60 dark:border-violet-900/40 p-6 hidden md:flex flex-col shadow-[4px_0_20px_-4px_rgba(139,92,246,0.08)]">
+    <aside className="w-64 bg-white/70 dark:bg-slate-900 backdrop-blur-xl border-r border-violet-200/60 dark:border-violet-900/40 p-6 hidden md:flex flex-col shadow-elevation-3">
       {/* Logo */}
       <div 
         className="flex items-center space-x-2 mb-10 text-violet-600 dark:text-violet-400 cursor-pointer hover:text-violet-700 dark:hover:text-violet-300 transition-colors" 
@@ -63,7 +64,7 @@ const Sidebar = ({ currentView, onNavigate, requestCount = 0 }) => {
       {/* Dark Mode Toggle */}
       <button
         onClick={toggleDarkMode}
-        className="flex items-center space-x-3 px-4 py-3 rounded-xl mb-4 text-slate-600 dark:text-slate-300 hover:bg-violet-50 dark:hover:bg-violet-900/20 transition-all"
+        className="flex items-center space-x-3 px-4 py-3 rounded-xl mb-4 text-slate-600 dark:text-slate-300 hover:bg-violet-50 dark:hover:bg-violet-900/20 transition-all duration-standard ease-smooth hover:scale-[1.02] active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2"
       >
         {darkMode ? <Sun size={20} className="text-amber-400" /> : <Moon size={20} className="text-violet-500" />}
         <span className="font-medium text-sm">{darkMode ? 'Light Mode' : 'Dark Mode'}</span>
@@ -72,7 +73,10 @@ const Sidebar = ({ currentView, onNavigate, requestCount = 0 }) => {
       {/* User Profile Card */}
       <div 
         onClick={() => onNavigate('settings')} 
-        className="mt-auto p-4 bg-violet-100/60 dark:bg-violet-900/20 backdrop-blur-md rounded-2xl border border-violet-200/70 dark:border-violet-800/50 cursor-pointer hover:bg-violet-100/80 dark:hover:bg-violet-900/30 transition-all shadow-sm hover:shadow-md"
+        tabIndex={0}
+        role="button"
+        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onNavigate('settings'); } }}
+        className="mt-auto p-4 bg-violet-100/60 dark:bg-violet-900/20 backdrop-blur-md rounded-2xl border border-violet-200/70 dark:border-violet-800/50 cursor-pointer hover:bg-violet-100/80 dark:hover:bg-violet-900/30 transition-all duration-standard ease-smooth shadow-sm hover:shadow-md hover:scale-[1.02] active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2"
       >
         <div className="flex items-center space-x-3">
           <img 

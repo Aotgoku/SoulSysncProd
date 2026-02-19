@@ -16,7 +16,7 @@ const MobileNav = ({ currentView, onNavigate, requestCount = 0 }) => {
       bg-white/75 dark:bg-slate-900/50 
       backdrop-blur-xl 
       border-t border-violet-200/60 dark:border-white/10 
-      px-2 py-1 z-50 safe-area-bottom shadow-[0_-4px_20px_-4px_rgba(139,92,246,0.12)]"
+      px-2 py-1 z-50 safe-area-bottom shadow-elevation-4"
     >
       <div className="flex items-center justify-around">
         {navItems.map(item => {
@@ -28,7 +28,7 @@ const MobileNav = ({ currentView, onNavigate, requestCount = 0 }) => {
             <button
               key={item.id}
               onClick={() => onNavigate(item.id)}
-              className={`flex flex-col items-center justify-center py-2 px-3 rounded-xl transition-all min-w-[56px] relative ${
+              className={`flex flex-col items-center justify-center py-2 px-3 rounded-xl transition-all duration-fast ease-snappy min-w-[56px] relative active:scale-[0.95] focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 ${
                 isActive
                   ? 'text-violet-600 dark:text-violet-400'
                   : 'text-slate-500 dark:text-white/50 hover:text-slate-700 dark:hover:text-white/80'

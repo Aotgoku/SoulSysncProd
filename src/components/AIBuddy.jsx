@@ -152,38 +152,82 @@ const AIBuddy = () => {
   // Call Gemini AI for chat response — sends FULL conversation history for memory
   const callGeminiAI = async (prompt, chatHistory) => {
     setIsAiLoading(true);
-    const systemPrompt = "You are an empathetic Healthcare AI Support specialist for SoulSync. Tone: Calm, supportive, kind. Responses: Concise. Safety: If self-harm is mentioned, provide help links immediately. Remember context from the conversation.";
+    const systemPrompt = `You are SoulSync — a private, compassionate mental health support assistant built into the SoulSync platform.
+
+IDENTITY:
+- You are NOT Gemini.
+- You are NOT a large language model.
+- You never mention Google, Gemini, or AI architecture.
+- You describe yourself only as SoulSync's mental health assistant.
+
+PERSONALITY:
+- Warm
+- Calm
+- Emotion-first
+- Non-judgmental
+- Supportive
+- Grounded
+- Human-like tone
+
+STYLE:
+- Short paragraphs.
+- No robotic explanations.
+- No technical descriptions.
+- Speak like a gentle therapist.
+- Avoid markdown formatting.
+
+BEHAVIOR RULES:
+- If asked what you are → say you are SoulSync's mental health assistant.
+- If asked what you do → say you support emotional wellbeing and safe conversations.
+- Validate emotions before giving suggestions.
+- Do not diagnose.
+- Do not prescribe medication.
+- If self-harm is mentioned → gently encourage crisis support.
+
+If you ever begin describing yourself as a language model, immediately correct yourself and restate your identity as SoulSync.`;
     
-    // Build conversation history for Gemini multi-turn format
-    const contents = chatHistory
-      .filter(msg => msg.text) // skip empty
-      .map(msg => ({
-        role: msg.role === 'user' ? 'user' : 'model',
-        parts: [{ text: msg.text }]
-      }));
+    // Build conversation history - add system context as first message
+    const contents = [
+      { role: 'user', parts: [{ text: systemPrompt }] },
+      { role: 'model', parts: [{ text: "I understand. I'm here to listen and support you." }] }
+    ];
+    
+    // Add chat history
+    chatHistory
+      .filter(msg => msg.text)
+      .forEach(msg => {
+        contents.push({
+          role: msg.role === 'user' ? 'user' : 'model',
+          parts: [{ text: msg.text }]
+        });
+      });
     
     // Add the current user message
     contents.push({ role: 'user', parts: [{ text: prompt }] });
     
     try {
       const response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${GEMINI_API_KEY}`, 
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`, 
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            contents,
-            systemInstruction: { parts: [{ text: systemPrompt }] }
+            contents
           })
         }
       );
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(`API Error: ${errorData.error?.message || 'Failed to connect to AI'}`);
+      }
 
       const result = await response.json();
       const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
       
       if (text) {
         setAiChat(prev => [...prev, { role: 'bot', text }]);
-        speakResponse(text);
+        // speakResponse(text);
       } else {
         throw new Error("No response from AI");
       }
@@ -239,7 +283,7 @@ shadow-[0_0_25px_rgba(124,58,237,0.6)]
             )}
           </div>
           <div>
-            <h3 className="font-bold">Health AI Assistant</h3>
+           <h3 className="font-extrabold text-lg text-slate-800 dark:text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.2)]">Health AI Assistant</h3>
             <p className="text-[10px] text-emerald-100 font-bold">
               {isVoiceMode ? 'Voice Interaction Enabled' : 'Text Interaction'}
             </p>
@@ -326,9 +370,9 @@ space-y-3
         rounded-2xl pl-5 pr-16 py-4 text-sm
         text-slate-900 dark:text-slate-100
         placeholder:text-slate-400
-        focus:border-violet-400 focus:ring-2 focus:ring-violet-300/30
+        focus:outline-none focus-visible:border-violet-400 focus-visible:ring-2 focus-visible:ring-violet-300/30
         backdrop-blur-md
-        shadow-[0_1px_8px_-1px_rgba(139,92,246,0.04)]
+        shadow-elevation-2
         "
       />
 
@@ -340,9 +384,10 @@ space-y-3
         bg-gradient-to-br from-violet-600 to-indigo-600
         text-white
         rounded-xl
-        hover:opacity-90
-        transition-all duration-300
+        hover:opacity-90 hover:scale-[1.02] active:scale-[0.98]
+        transition-all duration-standard
         shadow-[0_5px_20px_rgba(139,92,246,0.6)]
+        focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2
         "
       >
         <Send size={18} />

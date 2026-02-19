@@ -96,7 +96,7 @@ const FriendsPage = ({ friendships, onlineUsers, onSelectPeer, incomingRequests 
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search friends..."
-            className="w-full pl-11 pr-4 py-3 bg-white/50 dark:bg-slate-800 backdrop-blur-md border border-violet-300/70 dark:border-slate-700 rounded-2xl text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:border-violet-400 focus:ring-2 focus:ring-violet-300/30 transition-all shadow-[0_1px_8px_-1px_rgba(139,92,246,0.04)]"
+            className="w-full pl-11 pr-4 py-3 bg-white/50 dark:bg-slate-800 backdrop-blur-md border border-violet-300/70 dark:border-slate-700 rounded-2xl text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus-visible:border-violet-400 focus-visible:ring-2 focus-visible:ring-violet-300/30 transition-all duration-standard shadow-elevation-1"
           />
         </div>
         <div className="flex flex-wrap gap-2">
@@ -104,10 +104,10 @@ const FriendsPage = ({ friendships, onlineUsers, onSelectPeer, incomingRequests 
             <button
               key={f}
               onClick={() => setFilter(f)}
-              className={`px-4 py-2 rounded-xl text-xs font-bold uppercase transition-all ${
+              className={`px-4 py-2 rounded-xl text-xs font-bold uppercase transition-all duration-standard focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2 ${
                 filter === f
                   ? 'bg-teal-600 text-white shadow-lg'
-                  : 'bg-white/60 dark:bg-slate-800 backdrop-blur-lg text-slate-500 dark:text-slate-400 border border-violet-200/70 dark:border-slate-700 hover:border-violet-300/80 shadow-[0_2px_12px_-2px_rgba(139,92,246,0.06)]'
+                  : 'bg-white/60 dark:bg-slate-800 backdrop-blur-lg text-slate-500 dark:text-slate-400 border border-violet-200/70 dark:border-slate-700 hover:border-violet-300/80 shadow-elevation-1'
               }`}
             >
               {f === 'online' && `Online (${onlineCount})`}
@@ -147,14 +147,14 @@ const FriendsPage = ({ friendships, onlineUsers, onSelectPeer, incomingRequests 
                 <div className="flex items-center space-x-2">
                   <button
                     onClick={() => onAcceptRequest(fromId)}
-                    className="p-2 bg-teal-600 text-white rounded-xl hover:bg-teal-700 transition-all"
+                    className="p-2 bg-teal-600 text-white rounded-xl hover:bg-teal-700 transition-all duration-standard focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2"
                     title="Accept"
                   >
                     <Check size={16} />
                   </button>
                   <button
                     onClick={() => onRejectRequest(fromId)}
-                    className="p-2 bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400 rounded-xl hover:bg-rose-100 hover:text-rose-500 dark:hover:bg-rose-900/30 dark:hover:text-rose-400 transition-all"
+                    className="p-2 bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400 rounded-xl hover:bg-rose-100 hover:text-rose-500 dark:hover:bg-rose-900/30 dark:hover:text-rose-400 transition-all duration-standard focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2"
                     title="Decline"
                   >
                     <X size={16} />
@@ -172,7 +172,7 @@ const FriendsPage = ({ friendships, onlineUsers, onSelectPeer, incomingRequests 
           {filteredFriends.map(friend => (
             <div
               key={friend.id}
-              className="flex items-center justify-between p-4 bg-white/60 dark:bg-slate-800 backdrop-blur-lg rounded-2xl border border-violet-200/70 dark:border-slate-700 hover:border-violet-300/80 hover:shadow-[0_4px_16px_-2px_rgba(139,92,246,0.1)] transition-all group shadow-[0_2px_12px_-2px_rgba(139,92,246,0.06)]"
+              className="flex items-center justify-between p-4 bg-white/60 dark:bg-slate-800 backdrop-blur-lg rounded-2xl border border-violet-200/70 dark:border-slate-700 hover:border-violet-300/80 hover:shadow-elevation-1-hover hover:scale-[1.005] transition-all duration-standard group shadow-elevation-1"
             >
               <div className="flex items-center space-x-4">
                 {/* Avatar with status indicator */}
