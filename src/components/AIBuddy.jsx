@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Bot, Mic, Send } from 'lucide-react';
 import { GEMINI_API_KEY } from '../config/constants';
 import { pcmToWav } from '../utils/helpers';
+import { analyzeEmotion } from '../utils/emotionEngine';
 
 const AIBuddy = () => {
   const [aiChat, setAiChat] = useState([
@@ -13,6 +14,9 @@ const AIBuddy = () => {
   const [isVoiceMode, setIsVoiceMode] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [emotionHistory, setEmotionHistory] = useState([]);
+  const [escalationFlag, setEscalationFlag] = useState(false);
+  
   
   const messagesEndRef = useRef(null);
   const audioRef = useRef(null); // Single audio instance to prevent overlaps
@@ -68,14 +72,31 @@ const AIBuddy = () => {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            contents: [{ parts: [{ text: `Say warmly and empathetically: ${text}` }] }],
+            contents: [
+              {
+                role: 'user',
+                parts: [{ text }]
+              }
+            ],
             generationConfig: {
               responseModalities: ["AUDIO"],
-              speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Kore" } } }
+              speechConfig: {
+                voiceConfig: {
+                  prebuiltVoiceConfig: {
+                    voiceName: "Kore"
+                  }
+                }
+              }
             }
           })
         }
       );
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error("TTS RAW ERROR:", errorText);
+        throw new Error("TTS request failed");
+      }
       
       const result = await response.json();
       const audioDataB64 = result.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
@@ -227,7 +248,7 @@ If you ever begin describing yourself as a language model, immediately correct y
       
       if (text) {
         setAiChat(prev => [...prev, { role: 'bot', text }]);
-        // speakResponse(text);
+        speakResponse(text);
       } else {
         throw new Error("No response from AI");
       }
@@ -250,8 +271,30 @@ If you ever begin describing yourself as a language model, immediately correct y
     const updatedChat = [...aiChat, { role: 'user', text: input }];
     setAiChat(updatedChat);
     setAiInput('');
+    
+    // Analyze emotion in background
+    
+    analyzeEmotion(input).then(emotionData => {
+      setEmotionHistory(prev => [
+        ...prev,
+        {
+          timestamp: Date.now(),
+          severityScore: emotionData.severityScore,
+          riskLevel: emotionData.riskLevel
+        }
+      ]);
+
+      if (emotionData.escalationRequired) {
+        setEscalationFlag(true);
+      }
+    }).catch(err => {
+      console.error('Emotion analysis failed:', err);
+    });
+    
     callGeminiAI(input, aiChat);
   };
+
+  
 
   return (
     <div className="w-full h-[calc(100dvh-160px)] md:h-[88vh] flex flex-col
