@@ -284,9 +284,7 @@ If you ever begin describing yourself as a language model, immediately correct y
         }
       ]);
 
-      if (emotionData.escalationRequired) {
-        setEscalationFlag(true);
-      }
+      setEscalationFlag(emotionData.escalationRequired);
     }).catch(err => {
       console.error('Emotion analysis failed:', err);
     });
@@ -294,7 +292,7 @@ If you ever begin describing yourself as a language model, immediately correct y
     callGeminiAI(input, aiChat);
   };
 
-  
+  const latestEmotion = emotionHistory.length > 0 ? emotionHistory[emotionHistory.length - 1] : null;
 
   return (
     <div className="w-full h-[calc(100dvh-160px)] md:h-[88vh] flex flex-col
@@ -341,6 +339,82 @@ shadow-[0_0_25px_rgba(124,58,237,0.6)]
           {isVoiceMode ? 'Voice ON' : 'Voice OFF'}
         </button>
       </div>
+
+      {/* Emotional Intelligence Layer */}
+      {latestEmotion && (
+        <div className="px-5 py-3 bg-white/20 dark:bg-white/5 backdrop-blur-sm border-b border-violet-200/40 dark:border-white/5">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-3">
+              <span
+                className={`inline-flex px-3 py-1 rounded-lg text-xs font-medium ${
+                  latestEmotion.riskLevel === 'critical'
+                    ? 'bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-300'
+                    : latestEmotion.riskLevel === 'high'
+                    ? 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300'
+                    : latestEmotion.riskLevel === 'moderate'
+                    ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300'
+                    : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                }`}
+              >
+                Emotional State: {latestEmotion.riskLevel.charAt(0).toUpperCase() + latestEmotion.riskLevel.slice(1)}
+              </span>
+              <span className="text-xs text-slate-500 dark:text-slate-400">
+                Severity Index: {latestEmotion.severityScore}/100
+              </span>
+            </div>
+          </div>
+          
+          {escalationFlag && (
+            <div className="border border-rose-200 dark:border-rose-800/50 bg-rose-50 dark:bg-rose-900/20 rounded-xl p-3 mt-3">
+              <p className="text-xs text-rose-700 dark:text-rose-300 leading-relaxed">
+                We're noticing signs of high emotional distress. If you'd like, we can connect you to immediate support resources.
+              </p>
+              
+              {/* Triage Action Panel */}
+              {latestEmotion.riskLevel === 'moderate' && (
+                <div className="flex gap-2 mt-3">
+                  <button className="flex-1 px-3 py-2 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all duration-fast">
+                    Try Grounding Exercise
+                  </button>
+                  <button className="flex-1 px-3 py-2 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all duration-fast">
+                    Play Calming Audio
+                  </button>
+                </div>
+              )}
+
+              {latestEmotion.riskLevel === 'high' && (
+                <div className="flex gap-2 mt-3">
+                  <button className="flex-1 px-3 py-2 bg-violet-50 dark:bg-violet-900/20 text-violet-700 dark:text-violet-300 text-xs rounded-lg border border-violet-200 dark:border-violet-800/50 hover:bg-violet-100 dark:hover:bg-violet-900/30 transition-all duration-fast">
+                    Request Therapist Session
+                  </button>
+                  <button className="flex-1 px-3 py-2 bg-violet-50 dark:bg-violet-900/20 text-violet-700 dark:text-violet-300 text-xs rounded-lg border border-violet-200 dark:border-violet-800/50 hover:bg-violet-100 dark:hover:bg-violet-900/30 transition-all duration-fast">
+                    Talk to Support
+                  </button>
+                </div>
+              )}
+
+              {latestEmotion.riskLevel === 'critical' && (
+                <div className="flex flex-col gap-2 mt-3">
+                  <a 
+                    href="tel:988" 
+                    className="w-full px-3 py-2 bg-rose-100 dark:bg-rose-900/30 text-rose-700 dark:text-rose-300 text-xs font-medium rounded-lg border border-rose-300 dark:border-rose-800/50 hover:bg-rose-200 dark:hover:bg-rose-900/40 transition-all duration-fast text-center"
+                  >
+                    📞 Call Crisis Helpline (988)
+                  </a>
+                  <div className="flex gap-2">
+                    <button className="flex-1 px-3 py-2 bg-rose-50 dark:bg-rose-900/20 text-rose-700 dark:text-rose-300 text-xs rounded-lg border border-rose-200 dark:border-rose-800/50 hover:bg-rose-100 dark:hover:bg-rose-900/30 transition-all duration-fast">
+                      Connect to Therapist Now
+                    </button>
+                    <button className="flex-1 px-3 py-2 bg-rose-50 dark:bg-rose-900/20 text-rose-700 dark:text-rose-300 text-xs rounded-lg border border-rose-200 dark:border-rose-800/50 hover:bg-rose-100 dark:hover:bg-rose-900/30 transition-all duration-fast">
+                      Download Report
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Messages */}
       <div className="flex-1 overflow-y-auto px-5 py-6 space-y-5

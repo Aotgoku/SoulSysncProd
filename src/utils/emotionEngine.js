@@ -11,7 +11,13 @@ const detectKeywordFlags = (text) => {
       weight: 50,
       patterns: [
         /\b(kill myself|suicide|end my life|want to die|self harm|cut myself)\b/i,
-        /\b(overdose|jump off|hang myself)\b/i
+        /\b(overdose|jump off|hang myself)\b/i,
+        /\bsuicidal\s+thoughts?\b/i,
+        /\bfeeling\s+suicidal\b/i,
+        /\bthinking\s+about\s+suicide\b/i,
+        /\bthoughts?\s+of\s+killing\s+myself\b/i,
+        /\bi\s+want\s+to\s+die\b/i,
+        /\bi\s+don't\s+want\s+to\s+live\b/i
       ]
     },
     passiveDeathWish: {
@@ -165,11 +171,14 @@ export const analyzeEmotion = async (userMessage) => {
   // Step 2: If critical keywords detected, skip Gemini call
   if (ruleScore >= 50) {
     severityScore = Math.min(100, ruleScore + 40);
-  } else {
-    // Step 3: Gemini classification for non-critical cases
+  } else if (!import.meta.env.DEV) {
+    // Step 3: Gemini classification for non-critical cases (production only)
     const geminiAnalysis = await getGeminiEmotionalAnalysis(userMessage);
     severityScore = calculateSeverity(ruleScore, geminiAnalysis);
     sentimentScore = geminiAnalysis.sentimentScore;
+  } else {
+    // In development: use only rule-based scoring to avoid double API calls
+    severityScore = Math.min(100, ruleScore);
   }
 
   // Step 4: Risk tier mapping
