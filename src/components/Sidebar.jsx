@@ -1,5 +1,5 @@
 import React from 'react';
-import { Heart, Users, Bot, MessageSquare, ShieldCheck, Settings, Moon, Sun, UserCheck } from 'lucide-react';
+import { Heart, Users, Bot, MessageSquare, ShieldCheck, Settings, Moon, Sun, UserCheck, BookOpen } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 
@@ -29,6 +29,7 @@ const Sidebar = ({ currentView, onNavigate, requestCount = 0 }) => {
 
   const navItems = [
     { icon: Users, label: 'Peer Discovery', id: 'dashboard' },
+    { icon: BookOpen, label: 'My Journal', id: 'journal' },
     { icon: Bot, label: 'AI Support', id: 'ai-buddy' },
     { icon: UserCheck, label: 'Friends', id: 'friends', badge: requestCount },
     { icon: MessageSquare, label: 'Conversations', id: 'chat' },

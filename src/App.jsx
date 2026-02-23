@@ -19,6 +19,7 @@ import ChatView from './components/ChatView';
 import SettingsPage from './components/SettingsPage';
 import SafetyCenter from './components/SafetyCenter';
 import FriendsPage from './components/FriendsPage';
+import JournalPage from './components/JournalPage';
 import MobileNav from './components/MobileNav';
 import IncomingCallModal from './components/IncomingCallModal';
 import InstallPrompt from './components/InstallPrompt';
@@ -466,6 +467,8 @@ const AppContent = () => {
               onNavigateToAI={() => setView('ai-buddy')}
             />
           )}
+
+          {view === 'journal' && <JournalPage />}
 
           {view === 'ai-buddy' && <AIBuddy />}
 

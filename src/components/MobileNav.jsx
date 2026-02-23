@@ -1,12 +1,12 @@
 import React from 'react';
-import { Users, Bot, ShieldCheck, UserCheck, Settings } from 'lucide-react';
+import { Users, Bot, Settings, UserCheck, BookOpen } from 'lucide-react';
 
 const MobileNav = ({ currentView, onNavigate, requestCount = 0 }) => {
   const navItems = [
     { icon: Users, label: 'Discover', id: 'dashboard' },
+    { icon: BookOpen, label: 'Journal', id: 'journal' },
     { icon: Bot, label: 'AI', id: 'ai-buddy' },
     { icon: UserCheck, label: 'Friends', id: 'friends', badge: requestCount },
-    { icon: ShieldCheck, label: 'Safety', id: 'safety' },
     { icon: Settings, label: 'Settings', id: 'settings' },
   ];
 
