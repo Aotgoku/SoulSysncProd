@@ -1,5 +1,5 @@
 import React from 'react';
-import { Zap, Sparkles, Ghost, Volume2, Bot } from 'lucide-react';
+import { Zap, Sparkles, Volume2, Bot } from 'lucide-react'; // CHANGED: removed Ghost (unused)
 import { INTEREST_TAGS } from '../config/constants';
 
 const Dashboard = ({ 
@@ -81,22 +81,23 @@ const Dashboard = ({
               </button>
             </div>
 
-            {/* Action Buttons - Shadow Glow */}
-            <div className="flex flex-col sm:flex-row gap-4">
-              <button 
-                onClick={onFindMatch}
-                className="bg-white text-violet-700 px-6 py-4 md:px-10 md:py-5 rounded-2xl font-bold hover:scale-[1.02] shadow-elevation-3 hover:shadow-elevation-3-hover active:scale-[0.98] transition-all duration-standard flex items-center justify-center space-x-3 text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2"
+            {/* REPLACED: Two clear differentiated match buttons */}
+            <div className="space-y-3">
+              <button
+                onClick={() => onFindMatch('nlp')}
+                className="w-full py-4 px-6 bg-white text-violet-700 rounded-2xl font-bold hover:scale-[1.02] active:scale-[0.98] shadow-elevation-3 hover:shadow-elevation-3-hover transition-all duration-standard focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2"
               >
-                <Zap size={22} />
-                <span>Match by Interest</span>
+                <span className="block text-base">🔮 Find My Peer Match</span>
+                <span className="block text-xs font-normal opacity-70 mt-0.5">
+                  Based on your journal &amp; shared experiences
+                </span>
               </button>
 
-              <button 
-                onClick={() => onStartMatchProcess('serendipity')} 
-                className="bg-white/10 text-white border-2 border-white/30 backdrop-blur-md px-6 py-4 md:px-10 md:py-5 rounded-2xl font-bold hover:bg-white/20 hover:scale-[1.02] active:scale-[0.98] transition-all duration-standard flex items-center justify-center space-x-3 text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-offset-2"
+              <button
+                onClick={() => onFindMatch('serendipity')}
+                className="w-full py-3 px-6 bg-white/10 text-white border border-white/30 backdrop-blur-md rounded-2xl font-medium hover:bg-white/20 hover:scale-[1.01] active:scale-[0.98] transition-all duration-standard text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-offset-2"
               >
-                <Ghost size={22} />
-                <span>Serendipity Mode</span>
+                🌌 Serendipity — Connect with anyone
               </button>
             </div>
           </div>

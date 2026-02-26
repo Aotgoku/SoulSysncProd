@@ -5,7 +5,7 @@ import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { ToastProvider, useToast } from './contexts/ToastContext';
 import { ICEBREAKERS } from './config/constants';
-import { getRandomIcebreaker } from './utils/helpers';
+import { getRandomIcebreaker, getChatId } from './utils/helpers'; // CHANGED: added getChatId
 
 // Components
 import LandingPage from './pages/LandingPage';
@@ -55,6 +55,9 @@ const AppContent = () => {
   const [blockedUsers, setBlockedUsers] = useState({});
   const [incomingChatRequests, setIncomingChatRequests] = useState({});
   const [recentMatches, setRecentMatches] = useState([]); // IDs of users matched this session
+  // ADDED: Match request flow states
+  const [pendingMatchRequest, setPendingMatchRequest] = useState(null);
+  const [incomingMatchRequest, setIncomingMatchRequest] = useState(null);
 
   // Listen for online users
   useEffect(() => {
@@ -145,88 +148,163 @@ const AppContent = () => {
     };
   }, [user?.id]);
 
-  // Find a match based on interests AND NLP semantic similarity
-  const findMatch = async (mode = 'interest') => {
-    if (!user || onlineUsers.length === 0) {
-      toast.info("No one available right now. Try again soon?");
-      return;
-    }
+  // ADDED: Listen for incoming match requests and accepted responses
+  useEffect(() => {
+    if (!user?.id) return;
+    const requestRef = ref(db, `matchRequests/${user.id}`);
+    const unsub = onValue(requestRef, (snap) => {
+      if (!snap.exists()) return;
+      const requests = snap.val();
 
-    const isSerendipity = mode === 'serendipity';
-    toast.info(isSerendipity ? "Reaching out to the universe... 🌌" : "Finding your best match... 🔮");
-
-    try {
-      // For serendipity: ignore activeRoom, match globally
-      const matchPool = isSerendipity
-        ? onlineUsers.filter(u => !blockedUsers[u.id])
-        : onlineUsers;
-
-      // Use hybrid matching (interests + NLP)
-      const matches = await findHybridMatches(user, matchPool, blockedUsers);
-      
-      if (matches.length === 0) {
-        toast.info("No one in this room right now 😕");
+      // Check for a pending incoming request (someone wants to match with us)
+      const pending = Object.entries(requests).find(
+        ([_, r]) => r.status === 'pending' && r.fromUid !== user.id
+      );
+      if (pending) {
+        setIncomingMatchRequest({ id: pending[0], ...pending[1] });
         return;
       }
 
-      // Serendipity: pick randomly from top 5; Interest: top match
-      const topN = isSerendipity ? matches.slice(0, Math.min(5, matches.length)) : matches;
-      const chosenUser = topN[Math.floor(Math.random() * topN.length)];
-
-      setSelectedPeer(chosenUser);
-      setIcebreaker(getRandomIcebreaker(ICEBREAKERS));
-      setRecentMatches(prev => [...new Set([...prev, chosenUser.id])]);
-      setView("chat");
-      
-      // Show match reason
-      if (chosenUser.matchReason) {
-        setTimeout(() => {
-          toast.success(`✨ ${chosenUser.matchReason}`);
-        }, 500);
-      }
-    } catch (error) {
-      console.error('Hybrid matching error:', error);
-      
-      // Fallback to old interest-only matching if hybrid fails
-      const pool = (!isSerendipity && activeRoom)
-        ? onlineUsers.filter(u => u.interests?.includes(activeRoom) && !blockedUsers[u.id])
-        : onlineUsers.filter(u => !blockedUsers[u.id]);
-      
-      if (pool.length > 0) {
-        const scored = pool.map(u => {
-          const common = u.interests?.filter(tag => user.interests.includes(tag)) || [];
-          return { ...u, score: common.length };
-        });
-        const weightedPool = isSerendipity
-          ? pool  // random for serendipity
-          : scored.flatMap(u => Array(Math.max(1, u.score)).fill(u));
-        const chosenUser = weightedPool[Math.floor(Math.random() * weightedPool.length)];
-        
-        setSelectedPeer(chosenUser);
+      // Check if a request WE sent has been accepted
+      const accepted = Object.entries(requests).find(
+        ([_, r]) => r.status === 'accepted' && r.fromUid !== user.id
+      );
+      if (accepted) {
+        const peerId = accepted[1].fromUid;
+        const peerName = accepted[1].fromName || 'Peer';
+        setRecentMatches(prev => [...new Set([...prev, peerId])]);
+        setSelectedPeer({ id: peerId, name: peerName });
         setIcebreaker(getRandomIcebreaker(ICEBREAKERS));
-        setRecentMatches(prev => [...new Set([...prev, chosenUser.id])]);
-        setView("chat");
+        setView('chat');
+        setPendingMatchRequest(null);
+        // Clean up the response node
+        remove(ref(db, `matchRequests/${user.id}/${accepted[0]}`));
+        toast.success('Your match accepted! Starting chat 💜');
       }
+    });
+    return () => unsub();
+  }, [user?.id]);
+
+  // REPLACED: findMatch now sends a match REQUEST instead of opening chat directly
+  const findMatch = async (mode = 'nlp') => {
+    if (!user || onlineUsers.length === 0) {
+      toast.info("No one available right now. Try again soon? 💙");
+      return;
+    }
+
+    toast.info(
+      mode === 'serendipity'
+        ? "Reaching out to the universe... 🌌"
+        : "Finding someone who understands... 🔮"
+    );
+
+    try {
+      const matches = await findHybridMatches(user, onlineUsers, blockedUsers);
+
+      if (!matches || matches.length === 0) {
+        toast.info("No compatible peers online right now 😕");
+        return;
+      }
+
+      let chosenUser;
+      if (mode === 'serendipity') {
+        // CHANGED: Serendipity picks randomly from top 5 to feel truly random
+        const pool = matches.slice(0, 5).filter(u => !blockedUsers?.[u.id]);
+        chosenUser = pool[Math.floor(Math.random() * pool.length)];
+      } else {
+        // CHANGED: NLP mode picks top hybrid match (journals primary)
+        chosenUser = matches[0];
+      }
+
+      if (!chosenUser) {
+        toast.info("No compatible peers found right now 😕");
+        return;
+      }
+
+      // CHANGED: Build match reason that correctly labels the mode
+      const modeLabel = mode === 'serendipity' ? 'Serendipity' : 'Interest Match';
+      const matchReason = chosenUser.matchReason
+        ? `${modeLabel}: ${chosenUser.matchReason}`
+        : mode === 'serendipity'
+          ? 'Serendipity: A random soul to connect with'
+          : 'Interest Match: Similar experiences detected';
+
+      // CHANGED: Send match REQUEST instead of directly opening chat
+      const requestData = {
+        fromUid: user.id,
+        fromName: user.name || 'Anonymous',
+        toUid: chosenUser.id,
+        matchReason: matchReason,
+        mode: mode,
+        chatId: getChatId(user.id, chosenUser.id),
+        status: 'pending',
+        timestamp: Date.now()
+      };
+
+      await set(
+        ref(db, `matchRequests/${chosenUser.id}/${user.id}`),
+        requestData
+      );
+
+      setPendingMatchRequest({
+        ...requestData,
+        peerName: chosenUser.name || 'Anonymous'
+      });
+
+      toast.success(`Match request sent! Waiting for them to accept... 💌`);
+
+    } catch (error) {
+      console.error('Matching error:', error);
+      toast.error("Matching failed. Please try again.");
     }
   };
 
+  // ADDED: Accept incoming match request
+  const acceptMatchRequest = async (request) => {
+    // Update status to accepted so the sender's listener picks it up
+    await set(
+      ref(db, `matchRequests/${user.id}/${request.fromUid}`),
+      { status: 'accepted', fromUid: user.id, fromName: user.name || 'Anonymous' }
+    );
+
+    // ADDED: Track match for conversations tab
+    setRecentMatches(prev => [...new Set([...prev, request.fromUid])]);
+
+    // Open chat on acceptor's side immediately
+    setSelectedPeer({ id: request.fromUid, name: request.fromName });
+    setIcebreaker(getRandomIcebreaker(ICEBREAKERS));
+    setView('chat');
+    setIncomingMatchRequest(null);
+    toast.success("Connected! Say hello 💜");
+  };
+
+  // ADDED: Decline incoming match request
+  const declineMatchRequest = async (request) => {
+    await set(
+      ref(db, `matchRequests/${user.id}/${request.fromUid}/status`),
+      'declined'
+    );
+    setIncomingMatchRequest(null);
+    toast.info("Request declined.");
+  };
+
   // Start matching process with animation (then run actual match)
-  const startMatchProcess = (mode = 'interest') => {
+  const startMatchProcess = (mode = 'nlp') => {
     setIsMatching(true);
     const steps = [
       'Scanning local interest groups...',
       'Analyzing communication patterns...',
-      mode === 'serendipity' ? 'Reaching out to the universe... 🌌' : 'Filtering by interest alignment...',
+      mode === 'serendipity' ? 'Reaching out to the universe... 🌌' : 'Filtering by journal experiences...',
       'Verifying peer safety certificates...',
       'Connection established.'
     ];
-    
+
     steps.forEach((step, i) => {
       setTimeout(() => {
         setMatchingStatus(step);
         if (i === steps.length - 1) {
           setIsMatching(false);
-          findMatch(mode); // Actually run the match after animation
+          findMatch(mode);
         }
       }, (i + 1) * 700);
     });
@@ -476,7 +554,66 @@ const AppContent = () => {
     <div className="flex h-screen bg-slate-50 dark:bg-slate-900 font-sans text-slate-900 dark:text-slate-100 overflow-hidden">
       {/* Atmospheric Background System - Layered immersive violet environment */}
       <AtmosphericBackground variant={getAtmosphericVariant()} />
-      
+
+      {/* ADDED: Incoming Match Request Modal */}
+      {incomingMatchRequest && (
+        <div className="fixed inset-0 z-100 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+          <div className="bg-white dark:bg-slate-800 rounded-2xl p-6 mx-4 max-w-sm w-full shadow-2xl border border-violet-200 dark:border-violet-800">
+            <div className="text-center space-y-4">
+              <div className="text-4xl">💌</div>
+              <h3 className="text-lg font-bold text-slate-800 dark:text-white">
+                Someone resonates with you
+              </h3>
+              <p className="text-slate-500 dark:text-slate-400 text-sm">
+                <strong>{incomingMatchRequest.fromName}</strong> wants to connect.
+              </p>
+              <div className="bg-violet-50 dark:bg-violet-900/20 rounded-xl p-3">
+                <p className="text-violet-700 dark:text-violet-300 text-xs font-medium">
+                  ✨ {incomingMatchRequest.matchReason}
+                </p>
+              </div>
+              <div className="flex gap-3 pt-2">
+                <button
+                  onClick={() => declineMatchRequest(incomingMatchRequest)}
+                  className="flex-1 py-2.5 border border-slate-200 dark:border-slate-600 rounded-xl text-slate-600 dark:text-slate-300 text-sm hover:bg-slate-50 dark:hover:bg-slate-700 transition-all"
+                >
+                  Not now
+                </button>
+                <button
+                  onClick={() => acceptMatchRequest(incomingMatchRequest)}
+                  className="flex-1 py-2.5 bg-violet-600 hover:bg-violet-700 text-white rounded-xl text-sm font-semibold transition-all"
+                >
+                  Connect 💜
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ADDED: Pending Match Request Status Banner */}
+      {pendingMatchRequest && (
+        <div className="fixed top-4 right-4 z-99 bg-white dark:bg-slate-800 rounded-xl p-4 shadow-xl max-w-xs border border-violet-200 dark:border-violet-700">
+          <div className="flex items-start gap-3">
+            <span className="text-xl">⏳</span>
+            <div className="flex-1">
+              <p className="text-sm font-semibold text-slate-700 dark:text-white">
+                Waiting for response...
+              </p>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                Request sent to {pendingMatchRequest.peerName}
+              </p>
+              <button
+                onClick={() => setPendingMatchRequest(null)}
+                className="text-xs text-violet-600 dark:text-violet-400 mt-2 hover:underline"
+              >
+                Cancel request
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Offline Detection */}
       <OfflineBanner />
 

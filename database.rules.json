@@ -1,6 +1,7 @@
 {
   "rules": {
     "users": {
+      ".read": "auth != null",
       "$uid": {
         ".read": true,
         ".write": "$uid === auth.uid",
@@ -17,6 +18,7 @@
       }
     },
     "presence": {
+      ".read": "auth != null",
       "$uid": {
         ".read": true,
         ".write": "$uid === auth.uid"
@@ -78,7 +80,22 @@
     "calls": {
       "$uid": {
         ".read": "$uid === auth.uid",
-        ".write": "auth != null"
+        ".write": "auth != null",
+        "callerId": {
+          ".validate": "newData.val() === auth.uid || data.val() === auth.uid"
+        }
+      }
+    },
+    "journals": {
+      "$uid": {
+        ".read": "$uid === auth.uid",
+        ".write": "$uid === auth.uid"
+      }
+    },
+    "userEmbeddings": {
+      "$uid": {
+        ".read": "auth != null",
+        ".write": "$uid === auth.uid"
       }
     }
   }
