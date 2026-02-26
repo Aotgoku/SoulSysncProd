@@ -54,6 +54,7 @@ const AppContent = () => {
   const [incomingCall, setIncomingCall] = useState(null);
   const [blockedUsers, setBlockedUsers] = useState({});
   const [incomingChatRequests, setIncomingChatRequests] = useState({});
+  const [recentMatches, setRecentMatches] = useState([]); // IDs of users matched this session
 
   // Listen for online users
   useEffect(() => {
@@ -77,16 +78,17 @@ const AppContent = () => {
     return () => unsubscribe();
   }, [user]);
 
-  // Listen for online count
+  // Listen for online count (excludes self)
   useEffect(() => {
     const presenceRef = ref(db, "presence");
     const unsubscribe = onValue(presenceRef, (snapshot) => {
       const data = snapshot.val();
-      setOnlineCount(data ? Object.keys(data).length : 0);
+      const count = data ? Object.keys(data).filter(uid => uid !== user?.id).length : 0;
+      setOnlineCount(count);
     });
 
     return () => unsubscribe();
-  }, []);
+  }, [user?.id]);
 
   // Listen for friendships and calls
   useEffect(() => {
@@ -143,30 +145,37 @@ const AppContent = () => {
     };
   }, [user?.id]);
 
-  // Find a match based on interests
   // Find a match based on interests AND NLP semantic similarity
-  const findMatch = async () => {
+  const findMatch = async (mode = 'interest') => {
     if (!user || onlineUsers.length === 0) {
       toast.info("No one available right now. Try again soon?");
       return;
     }
 
-    toast.info("Finding your best match... 🔮");
+    const isSerendipity = mode === 'serendipity';
+    toast.info(isSerendipity ? "Reaching out to the universe... 🌌" : "Finding your best match... 🔮");
 
     try {
+      // For serendipity: ignore activeRoom, match globally
+      const matchPool = isSerendipity
+        ? onlineUsers.filter(u => !blockedUsers[u.id])
+        : onlineUsers;
+
       // Use hybrid matching (interests + NLP)
-      const matches = await findHybridMatches(user, onlineUsers, blockedUsers);
+      const matches = await findHybridMatches(user, matchPool, blockedUsers);
       
       if (matches.length === 0) {
         toast.info("No one in this room right now 😕");
         return;
       }
 
-      // Get top match
-      const chosenUser = matches[0];
+      // Serendipity: pick randomly from top 5; Interest: top match
+      const topN = isSerendipity ? matches.slice(0, Math.min(5, matches.length)) : matches;
+      const chosenUser = topN[Math.floor(Math.random() * topN.length)];
 
       setSelectedPeer(chosenUser);
       setIcebreaker(getRandomIcebreaker(ICEBREAKERS));
+      setRecentMatches(prev => [...new Set([...prev, chosenUser.id])]);
       setView("chat");
       
       // Show match reason
@@ -179,7 +188,7 @@ const AppContent = () => {
       console.error('Hybrid matching error:', error);
       
       // Fallback to old interest-only matching if hybrid fails
-      const pool = activeRoom
+      const pool = (!isSerendipity && activeRoom)
         ? onlineUsers.filter(u => u.interests?.includes(activeRoom) && !blockedUsers[u.id])
         : onlineUsers.filter(u => !blockedUsers[u.id]);
       
@@ -188,23 +197,26 @@ const AppContent = () => {
           const common = u.interests?.filter(tag => user.interests.includes(tag)) || [];
           return { ...u, score: common.length };
         });
-        const weightedPool = scored.flatMap(u => Array(Math.max(1, u.score)).fill(u));
+        const weightedPool = isSerendipity
+          ? pool  // random for serendipity
+          : scored.flatMap(u => Array(Math.max(1, u.score)).fill(u));
         const chosenUser = weightedPool[Math.floor(Math.random() * weightedPool.length)];
         
         setSelectedPeer(chosenUser);
         setIcebreaker(getRandomIcebreaker(ICEBREAKERS));
+        setRecentMatches(prev => [...new Set([...prev, chosenUser.id])]);
         setView("chat");
       }
     }
   };
 
-  // Start matching process with animation
+  // Start matching process with animation (then run actual match)
   const startMatchProcess = (mode = 'interest') => {
     setIsMatching(true);
     const steps = [
       'Scanning local interest groups...',
       'Analyzing communication patterns...',
-      mode === 'serendipity' ? 'Searching for global serendipity...' : 'Filtering by interest alignment...',
+      mode === 'serendipity' ? 'Reaching out to the universe... 🌌' : 'Filtering by interest alignment...',
       'Verifying peer safety certificates...',
       'Connection established.'
     ];
@@ -214,7 +226,7 @@ const AppContent = () => {
         setMatchingStatus(step);
         if (i === steps.length - 1) {
           setIsMatching(false);
-          setView('matches');
+          findMatch(mode); // Actually run the match after animation
         }
       }, (i + 1) * 700);
     });
@@ -499,7 +511,7 @@ const AppContent = () => {
 
           {view === 'matches' && (
             <MatchesList
-              onlineUsers={onlineUsers}
+              onlineUsers={onlineUsers.filter(u => recentMatches.includes(u.id) || !!friendships[u.id])}
               onlineCount={onlineCount}
               onSendChatRequest={sendChatRequest}
               onCancel={() => setView('dashboard')}

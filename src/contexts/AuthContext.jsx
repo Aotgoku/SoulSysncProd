@@ -29,7 +29,8 @@ const saveUserProfile = async (userData) => {
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [authState, setAuthState] = useState('loading'); // loading, landing, onboarding, main
-  const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const [anonymousLoading, setAnonymousLoading] = useState(false);
   const [error, setError] = useState(null);
 
   // 🔥 FIX: Restore session on page refresh using onAuthStateChanged
@@ -105,7 +106,7 @@ export const AuthProvider = ({ children }) => {
 
   // Handle Google Login
   const handleGoogleLogin = async () => {
-    setLoading(true);
+    setGoogleLoading(true);
     setError(null);
     try {
       const result = await signInWithPopup(auth, provider);
@@ -114,13 +115,13 @@ export const AuthProvider = ({ children }) => {
       console.error("Google Sign-In Error:", err);
       setError("Google sign-in failed. Please try again.");
     } finally {
-      setLoading(false);
+      setGoogleLoading(false);
     }
   };
 
   // Handle Guest Login
   const handleGuestLogin = async () => {
-    setLoading(true);
+    setAnonymousLoading(true);
     setError(null);
     try {
       const result = await signInAnonymously(auth);
@@ -129,7 +130,7 @@ export const AuthProvider = ({ children }) => {
       console.error("Guest login failed:", err);
       setError("Guest login failed. Please try again.");
     } finally {
-      setLoading(false);
+      setAnonymousLoading(false);
     }
   };
 
@@ -198,7 +199,8 @@ export const AuthProvider = ({ children }) => {
   const value = {
     user,
     authState,
-    loading,
+    googleLoading,
+    anonymousLoading,
     error,
     handleGoogleLogin,
     handleGuestLogin,

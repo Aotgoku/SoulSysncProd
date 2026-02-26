@@ -3,7 +3,7 @@ import { Heart, Users } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 
 const LandingPage = () => {
-  const { handleGoogleLogin, handleGuestLogin, loading, error } = useAuth();
+  const { handleGoogleLogin, handleGuestLogin, googleLoading, anonymousLoading, error } = useAuth();
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex flex-col items-center justify-center p-6 bg-[radial-gradient(circle_at_top_right,var(--tw-gradient-stops))] from-emerald-50 via-white to-slate-50 dark:from-slate-900 dark:via-slate-900 dark:to-slate-900">
@@ -28,7 +28,7 @@ const LandingPage = () => {
         <div className="space-y-4">
           <button 
             onClick={handleGoogleLogin}
-            disabled={loading}
+            disabled={googleLoading || anonymousLoading}
             className="w-full bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 py-4 px-6 rounded-2xl flex items-center justify-center space-x-3 hover:bg-slate-50 dark:hover:bg-slate-600 transition-all font-bold text-slate-700 dark:text-slate-200 shadow-sm disabled:opacity-50"
           >
             <img 
@@ -36,16 +36,16 @@ const LandingPage = () => {
               className="w-6 h-6" 
               alt="Google" 
             />
-            <span>{loading ? 'Signing in...' : 'Sign in with Google'}</span>
+            <span>{googleLoading ? 'Signing in...' : 'Sign in with Google'}</span>
           </button>
           
           <button
             onClick={handleGuestLogin}
-            disabled={loading}
+            disabled={googleLoading || anonymousLoading}
             className="w-full bg-slate-900 text-white py-4 rounded-2xl font-bold hover:bg-slate-800 transition-all shadow-lg flex items-center justify-center space-x-2 disabled:opacity-50"
           >
             <Users size={18} />
-            <span>{loading ? 'Loading...' : 'Continue Anonymously'}</span>
+            <span>{anonymousLoading ? 'Loading...' : 'Continue Anonymously'}</span>
           </button>
         </div>
       </div>
