@@ -21,6 +21,7 @@ import SafetyCenter from './components/SafetyCenter';
 import FriendsPage from './components/FriendsPage';
 import JournalPage from './components/JournalPage';
 import MobileNav from './components/MobileNav';
+import { findHybridMatches } from './utils/hybridMatcher';
 import IncomingCallModal from './components/IncomingCallModal';
 import InstallPrompt from './components/InstallPrompt';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -143,34 +144,58 @@ const AppContent = () => {
   }, [user?.id]);
 
   // Find a match based on interests
-  const findMatch = () => {
+  // Find a match based on interests AND NLP semantic similarity
+  const findMatch = async () => {
     if (!user || onlineUsers.length === 0) {
       toast.info("No one available right now. Try again soon?");
       return;
     }
 
-    const pool = activeRoom
-      ? onlineUsers.filter(u => u.interests?.includes(activeRoom) && !blockedUsers[u.id])
-      : onlineUsers.filter(u => !blockedUsers[u.id]);
+    toast.info("Finding your best match... 🔮");
 
-    if (pool.length === 0) {
-      toast.info("No one in this room right now 😕");
-      return;
+    try {
+      // Use hybrid matching (interests + NLP)
+      const matches = await findHybridMatches(user, onlineUsers, blockedUsers);
+      
+      if (matches.length === 0) {
+        toast.info("No one in this room right now 😕");
+        return;
+      }
+
+      // Get top match
+      const chosenUser = matches[0];
+
+      setSelectedPeer(chosenUser);
+      setIcebreaker(getRandomIcebreaker(ICEBREAKERS));
+      setView("chat");
+      
+      // Show match reason
+      if (chosenUser.matchReason) {
+        setTimeout(() => {
+          toast.success(`✨ ${chosenUser.matchReason}`);
+        }, 500);
+      }
+    } catch (error) {
+      console.error('Hybrid matching error:', error);
+      
+      // Fallback to old interest-only matching if hybrid fails
+      const pool = activeRoom
+        ? onlineUsers.filter(u => u.interests?.includes(activeRoom) && !blockedUsers[u.id])
+        : onlineUsers.filter(u => !blockedUsers[u.id]);
+      
+      if (pool.length > 0) {
+        const scored = pool.map(u => {
+          const common = u.interests?.filter(tag => user.interests.includes(tag)) || [];
+          return { ...u, score: common.length };
+        });
+        const weightedPool = scored.flatMap(u => Array(Math.max(1, u.score)).fill(u));
+        const chosenUser = weightedPool[Math.floor(Math.random() * weightedPool.length)];
+        
+        setSelectedPeer(chosenUser);
+        setIcebreaker(getRandomIcebreaker(ICEBREAKERS));
+        setView("chat");
+      }
     }
-
-    // Score users by shared interests
-    const scored = pool.map(u => {
-      const common = u.interests?.filter(tag => user.interests.includes(tag)) || [];
-      return { ...u, score: common.length };
-    });
-
-    // Weight pool - users with more shared interests appear more often
-    const weightedPool = scored.flatMap(u => Array(Math.max(1, u.score)).fill(u));
-    const chosenUser = weightedPool[Math.floor(Math.random() * weightedPool.length)];
-
-    setSelectedPeer(chosenUser);
-    setIcebreaker(getRandomIcebreaker(ICEBREAKERS));
-    setView("chat");
   };
 
   // Start matching process with animation

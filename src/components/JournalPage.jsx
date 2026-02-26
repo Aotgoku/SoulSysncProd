@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { ref, push, onValue } from 'firebase/database';
+import { ref, push, onValue, set } from 'firebase/database';
 import { db } from '../firebase';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 import { BookOpen, Plus, Calendar, Sparkles } from 'lucide-react';
+import { generateEmbedding } from '../utils/embeddingEngine';
 
 const JournalPage = () => {
   const { user } = useAuth();
@@ -38,20 +39,35 @@ const JournalPage = () => {
       return;
     }
 
+    toast.info('Analyzing your entry... ✨');
+
+    // Generate embedding from journal content
+    const embedding = await generateEmbedding(currentEntry.content);
+
     const entriesRef = ref(db, `journals/${user.id}`);
     const newEntry = {
       title: currentEntry.title || 'Untitled',
       content: currentEntry.content,
       mood: currentEntry.mood || 'neutral',
       timestamp: Date.now(),
-      analyzed: false
+      analyzed: !!embedding
     };
 
     await push(entriesRef, newEntry);
+
+    // Store/update user's embedding for matching (if successfully generated)
+    if (embedding) {
+      const embeddingRef = ref(db, `userEmbeddings/${user.id}`);
+      await set(embeddingRef, {
+        embedding: embedding,
+        lastUpdated: Date.now(),
+        entryCount: entries.length + 1
+      });
+    }
     
     setCurrentEntry({ title: '', content: '', mood: '' });
     setMode('view');
-    toast.success('Entry saved ✨');
+    toast.success(embedding ? 'Entry saved & analyzed ✨' : 'Entry saved!');
   };
 
   const moods = [

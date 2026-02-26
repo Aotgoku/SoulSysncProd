@@ -10,7 +10,7 @@ const MobileNav = ({ currentView, onNavigate, requestCount = 0 }) => {
     { icon: Settings, label: 'Settings', id: 'settings' },
   ];
 
-  return (
+  return ( 
     <nav
       className="md:hidden fixed bottom-0 left-0 right-0 
       bg-white/75 dark:bg-slate-900/50 
