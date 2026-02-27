@@ -185,114 +185,127 @@ const AppContent = () => {
     return () => unsub();
   }, [user?.id]);
 
-  // REPLACED: findMatch with honest mode-aware labeling and score-based guidance
-  const findMatch = async (mode = 'nlp') => {
+  // REPLACED: findMatch — mode='smart' runs 3-tier fallback (NLP→Interest→Available)
+  //                         mode='random' picks any online user purely randomly
+  const findMatch = async (mode = 'smart') => {
     if (!user || onlineUsers.length === 0) {
-      toast.info("No one available right now. Try again soon? 💙");
+      toast.info("No one is online right now. Check back soon 💙");
       return;
     }
 
-    toast.info(
-      mode === 'serendipity'
-        ? "Reaching out to the universe... 🌌"
-        : "Finding someone who understands... 🔮"
-    );
+    // Block if already waiting on a pending request
+    if (pendingMatchRequest) {
+      toast.info("You already have a pending request out! Wait for a response first.");
+      return;
+    }
 
-    try {
-      const matches = await findHybridMatches(user, onlineUsers, blockedUsers);
+    const available = onlineUsers.filter(u => !blockedUsers?.[u.id]);
+    if (available.length === 0) {
+      toast.info("No available peers right now 💙");
+      return;
+    }
 
-      if (!matches || matches.length === 0) {
-        toast.info("No compatible peers online right now 😕");
-        return;
-      }
+    let chosenUser  = null;
+    let matchReason = '';
 
-      let chosenUser;
-      if (mode === 'serendipity') {
-        // Serendipity: genuinely random — pick any available person
-        const pool = matches.filter(u => !blockedUsers?.[u.id]);
-        chosenUser = pool[Math.floor(Math.random() * pool.length)];
-      } else {
-        // NLP mode: take the top hybrid-scored match
-        chosenUser = matches[0];
-      }
+    // ── RANDOM MODE: pure random, no algorithm ──────────────────────────────
+    if (mode === 'random') {
+      toast.info("Rolling the dice... 🎲");
+      chosenUser  = available[Math.floor(Math.random() * available.length)];
+      matchReason = '🌌 A random soul to talk to — serendipity at its finest';
+    }
 
-      if (!chosenUser) {
-        toast.info("No compatible peers found right now 😕");
-        return;
-      }
+    // ── SMART MODE: NLP → Interest → Available (3-tier auto-fallback) ───────
+    else {
+      toast.info("Finding someone who gets it... 🔮");
+      try {
+        const hybridResults = await findHybridMatches(user, available, blockedUsers);
+        const candidates    = (hybridResults?.length ? hybridResults : available);
+        const top           = candidates[0];
 
-      // --- Build an HONEST match reason, never contradictory ---
-      let matchReason;
+        const hasNLP       = (top?.semanticScore  || 0) > 0;
+        const hasInterests = (top?.commonInterests?.length || 0) > 0;
+        const hybridScore  = top?.hybridScore || 0;
 
-      if (mode === 'serendipity') {
-        // Serendipity always gets serendipity label regardless of underlying scores
-        matchReason = 'Serendipity: A spontaneous connection 🌌';
+        if (hybridScore === 0 || (!hasNLP && !hasInterests)) {
+          // Tier 3: nothing in common — match anyway, be honest + give a tip
+          chosenUser  = top || available[0];
+          matchReason = '🌿 Someone is here and ready to listen';
+          // Show a nudge to write a journal so next time NLP can kick in
+          setTimeout(() => toast.info("✏️ Write a journal entry to unlock smarter NLP matching!"), 1500);
 
-      } else {
-        // NLP / Interest Match mode — be honest about what signal was used
-        const hasSemanticData = chosenUser.semanticScore > 0;
-        const hasInterests   = chosenUser.commonInterests?.length > 0;
-        const hybridScore    = chosenUser.hybridScore || 0;
+        } else if (hasNLP && hasInterests) {
+          // Tier 1a: both NLP journals AND shared interests
+          chosenUser  = top;
+          const list  = top.commonInterests.slice(0, 2).join(' & ');
+          matchReason = top.semanticScore > 0.7
+            ? `🔮 Strong resonance: ${list} · Your journal experiences are very similar`
+            : `🔮 Connected: ${list} · Similar feelings detected in your journals`;
 
-        if (hybridScore === 0) {
-          // Neither journals nor common interests existed for this pair
-          // Still match (person is available) but be transparent
-          toast.info("✏️ Tip: Write a journal entry to enable smarter NLP matching!");
-          matchReason = 'Best available match — write a journal for smarter pairing';
-
-        } else if (hasSemanticData && hasInterests) {
-          // Both signals contributed
-          const interestList = chosenUser.commonInterests.slice(0, 2).join(', ');
-          matchReason = `NLP + Interests: ${interestList} • Similar experiences detected`;
-
-        } else if (hasSemanticData) {
-          // Only journal/NLP signal (different interests but similar journals)
-          if (chosenUser.semanticScore > 0.7) {
-            matchReason = 'Journal Match: Your recent experiences are very similar 💜';
-          } else if (chosenUser.semanticScore > 0.5) {
-            matchReason = 'Journal Match: You\'ve expressed similar feelings';
-          } else {
-            matchReason = 'Journal Match: Mild emotional resonance detected';
-          }
-
-        } else if (hasInterests) {
-          // Only interest overlap, no journal embeddings available
-          const interestList = chosenUser.commonInterests.slice(0, 2).join(', ');
-          matchReason = `Shared Interests: ${interestList}`;
+        } else if (hasNLP) {
+          // Tier 1b: NLP journal match only (different interests, same feelings)
+          chosenUser  = top;
+          matchReason = top.semanticScore > 0.7
+            ? '🔮 Your journal experiences resonate deeply'
+            : top.semanticScore > 0.5
+              ? '🔮 You\'ve expressed similar feelings in your journals'
+              : '🔮 Mild emotional resonance detected between your journals';
 
         } else {
-          // hybridScore > 0 but neither flag triggered (edge case)
-          matchReason = 'Similar profile detected';
+          // Tier 2: interest overlap only, no journal data
+          chosenUser  = top;
+          const list  = top.commonInterests.slice(0, 2).join(' & ');
+          matchReason = `✨ Shared interests: ${list}`;
         }
+
+      } catch (err) {
+        // Network/API failure → graceful fallback to random available person
+        console.error('Hybrid match error, falling back to random:', err);
+        chosenUser  = available[Math.floor(Math.random() * available.length)];
+        matchReason = '🌿 Someone is here and ready to listen';
       }
+    }
 
-      // Send match REQUEST to peer instead of opening chat directly
-      const requestData = {
-        fromUid: user.id,
-        fromName: user.name || 'Anonymous',
-        toUid: chosenUser.id,
-        matchReason,
-        mode,
-        chatId: getChatId(user.id, chosenUser.id),
-        status: 'pending',
-        timestamp: Date.now()
-      };
+    if (!chosenUser) {
+      toast.info("Could not find a peer right now. Try again 💙");
+      return;
+    }
 
+    // ── SEND MATCH REQUEST (same for both modes) ─────────────────────────────
+    const requestData = {
+      fromUid:     user.id,
+      fromName:    user.name || 'Anonymous',
+      toUid:       chosenUser.id,
+      matchReason: matchReason,
+      mode:        mode,
+      chatId:      getChatId(user.id, chosenUser.id),
+      status:      'pending',
+      timestamp:   Date.now(),
+    };
+
+    try {
       await set(
         ref(db, `matchRequests/${chosenUser.id}/${user.id}`),
         requestData
       );
+      setPendingMatchRequest({ ...requestData, peerName: chosenUser.name || 'Anonymous' });
+      toast.success('Match request sent! Waiting for them... 💌');
+    } catch (err) {
+      console.error('Request send error:', err);
+      toast.error('Failed to send request. Please retry.');
+    }
+  };
 
-      setPendingMatchRequest({
-        ...requestData,
-        peerName: chosenUser.name || 'Anonymous'
-      });
-
-      toast.success('Match request sent! Waiting for them to accept... 💌');
-
-    } catch (error) {
-      console.error('Matching error:', error);
-      toast.error("Matching failed. Please try again.");
+  // ADDED: Cancel a pending match request (removes from Firebase)
+  const cancelMatchRequest = async () => {
+    if (!pendingMatchRequest || !user?.id) return;
+    try {
+      await remove(ref(db, `matchRequests/${pendingMatchRequest.toUid}/${user.id}`));
+      setPendingMatchRequest(null);
+      toast('Request cancelled.', { icon: '✖️' });
+    } catch (err) {
+      console.error('Cancel error:', err);
+      setPendingMatchRequest(null); // Clear locally even if Firebase fails
     }
   };
 
@@ -641,8 +654,8 @@ const AppContent = () => {
                 Request sent to {pendingMatchRequest.peerName}
               </p>
               <button
-                onClick={() => setPendingMatchRequest(null)}
-                className="text-xs text-violet-600 dark:text-violet-400 mt-2 hover:underline"
+                onClick={cancelMatchRequest}
+                className="text-xs text-rose-500 hover:text-rose-600 dark:text-rose-400 mt-2 hover:underline font-medium"
               >
                 Cancel request
               </button>
