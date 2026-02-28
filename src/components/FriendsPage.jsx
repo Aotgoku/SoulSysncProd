@@ -4,7 +4,7 @@ import { db } from '../firebase';
 import { useAuth } from '../contexts/AuthContext';
 import { Users, UserCheck, Circle, Clock, MessageSquare, Search, UserPlus, Check, X } from 'lucide-react';
 
-const FriendsPage = ({ friendships, onlineUsers, onSelectPeer, incomingRequests = {}, onAcceptRequest, onRejectRequest, onRemoveFriend }) => {
+const FriendsPage = ({ friendships, onlineUsers, onSelectPeer, onChatWithFriend, incomingRequests = {}, onAcceptRequest, onRejectRequest, onRemoveFriend }) => {
   const { user } = useAuth();
   const [friendProfiles, setFriendProfiles] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
@@ -237,7 +237,7 @@ const FriendsPage = ({ friendships, onlineUsers, onSelectPeer, incomingRequests 
               {/* Actions */}
               <div className="flex items-center space-x-2">
                 <button
-                  onClick={() => onSelectPeer(friend)}
+                  onClick={() => (onChatWithFriend ? onChatWithFriend(friend) : onSelectPeer(friend))}
                   className="flex items-center space-x-2 px-4 py-2.5 bg-teal-50 dark:bg-teal-900/30 text-teal-600 dark:text-teal-400 rounded-xl font-bold text-xs uppercase hover:bg-teal-100 dark:hover:bg-teal-900/50 transition-all"
                 >
                   <MessageSquare size={14} />

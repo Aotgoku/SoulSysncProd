@@ -58,6 +58,8 @@ const AppContent = () => {
   // ADDED: Match request flow states
   const [pendingMatchRequest, setPendingMatchRequest] = useState(null);
   const [incomingMatchRequest, setIncomingMatchRequest] = useState(null);
+  // ADDED: Global friend request popup state
+  const [incomingFriendRequest, setIncomingFriendRequest] = useState(null);
   // FIXED: Ref to hold expiry timer so we can clear it on cancel/accept/decline
   const matchExpiryTimerRef = useRef(null);
 
@@ -105,10 +107,44 @@ const AppContent = () => {
       setFriendships(snap.val() || {});
     });
 
-    // Listen for incoming friend requests
+    // Listen for incoming friend requests (and accept/decline notifications)
     const requestsRef = ref(db, `friendRequests/${user.id}`);
-    const unsubRequests = onValue(requestsRef, (snap) => {
-      setIncomingRequests(snap.val() || {});
+    const unsubRequests = onValue(requestsRef, async (snap) => {
+      if (!snap.exists()) {
+        setIncomingRequests({});
+        setIncomingFriendRequest(null);
+        return;
+      }
+      const all = snap.val();
+      const entries = Object.entries(all);
+
+      // ADDED: Detect that a request WE sent was ACCEPTED by the other user
+      const acceptedEntries = entries.filter(([_, r]) => r.status === 'accepted');
+      for (const [uid, data] of acceptedEntries) {
+        toast.success(`${data.fromName || 'Someone'} accepted your friend request! 🎉`);
+        remove(ref(db, `friendRequests/${user.id}/${uid}`)).catch(console.error);
+      }
+
+      // ADDED: Detect that a request WE sent was DECLINED
+      const declinedEntries = entries.filter(([_, r]) => r.status === 'declined');
+      for (const [uid] of declinedEntries) {
+        toast('Friend request was declined. 💙', { icon: '👋' });
+        remove(ref(db, `friendRequests/${user.id}/${uid}`)).catch(console.error);
+      }
+
+      // ADDED: Only keep genuinely pending incoming requests for the requests list
+      const pendingMap = Object.fromEntries(
+        entries.filter(([_, r]) => !r.status || r.status === 'pending')
+      );
+      setIncomingRequests(pendingMap);
+
+      // ADDED: Set global popup for first pending incoming request
+      const firstPending = entries.find(([_, r]) => !r.status || r.status === 'pending');
+      if (firstPending) {
+        setIncomingFriendRequest({ fromId: firstPending[0], ...firstPending[1] });
+      } else {
+        setIncomingFriendRequest(null);
+      }
     });
 
     // Listen for blocked users
@@ -473,33 +509,87 @@ const AppContent = () => {
   const acceptFriendRequest = async (fromId) => {
     if (!user) return;
     const myId = user.id;
-    
+
     // Create mutual friendship
     await set(ref(db, `friendships/${myId}/${fromId}`), true);
     await set(ref(db, `friendships/${fromId}/${myId}`), true);
-    
-    // Remove the request
+
+    // Remove the request from our own node
     await remove(ref(db, `friendRequests/${myId}/${fromId}`));
-    
-    toast.success("Friend request accepted! 🎉");
+
+    // ADDED: Write acceptance notification to SENDER's node so they get notified
+    await set(ref(db, `friendRequests/${fromId}/${myId}`), {
+      status: 'accepted',
+      fromName: user.name || 'Anonymous',
+    });
+
+    setIncomingFriendRequest(null);
+    toast.success('Friend added! 🎉');
   };
 
-  // Reject a friend request (silent — sender won't know)
+  // Reject a friend request — notifies sender immediately
   const rejectFriendRequest = async (fromId) => {
     if (!user) return;
+    // Remove the request from our own node
     await remove(ref(db, `friendRequests/${user.id}/${fromId}`));
+    // ADDED: Write decline notification to SENDER's node so they get notified
+    await set(ref(db, `friendRequests/${fromId}/${user.id}`), {
+      status: 'declined',
+    });
+    setIncomingFriendRequest(null);
   };
 
   // Remove friend (mutual unfriend)
   const removeFriend = async (friendId) => {
     if (!user) return;
     const myId = user.id;
-    
+
     // Remove mutual friendship
     await remove(ref(db, `friendships/${myId}/${friendId}`));
     await remove(ref(db, `friendships/${friendId}/${myId}`));
-    
-    toast.success("Friend removed");
+
+    toast.success('Friend removed');
+  };
+
+  // ADDED: Send a chat request to a friend (notifies them via chatRequests — reuses existing modal)
+  const handleFriendChatRequest = async (friend) => {
+    if (!user || !friend) return;
+    if (blockedUsers?.[friend.id]) {
+      toast.error('Cannot chat with blocked users');
+      return;
+    }
+    if (!friend.online) {
+      toast.info(`${friend.name} is offline right now 💙`);
+      return;
+    }
+    // Write to chatRequests — receiver's existing modal will handle Accept/Decline
+    await set(ref(db, `chatRequests/${friend.id}/${user.id}`), {
+      fromName: user.name || 'Anonymous',
+      fromAvatar: user.avatar || null,
+      sharedInterests: [],
+      isFriendChat: true,
+      icebreaker: getRandomIcebreaker(ICEBREAKERS),
+      timestamp: Date.now(),
+    });
+    toast.success(`Chat request sent to ${friend.name}! 💌`);
+    // Do NOT navigate away — stay on friends list
+  };
+
+  // ADDED: Leave Safely — notifies the peer via Firebase then exits
+  const handleLeaveSafely = async () => {
+    if (user?.id && selectedPeer?.id) {
+      const chatId = getChatId(user.id, selectedPeer.id);
+      try {
+        await set(ref(db, `conversations/${chatId}/meta`), {
+          peerLeft: true,
+          leftBy: user.id,
+          leftAt: Date.now(),
+        });
+      } catch (err) {
+        console.error('Failed to write peer-left notification:', err);
+      }
+    }
+    handleExitChat();
   };
 
   // Send chat request
@@ -726,6 +816,37 @@ const AppContent = () => {
         </div>
       )}
 
+      {/* ADDED: Incoming Friend Request Global Popup */}
+      {incomingFriendRequest && (
+        <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/50 backdrop-blur-sm">
+          <div className="bg-white dark:bg-slate-800 rounded-2xl p-6 mx-4 max-w-sm w-full shadow-2xl border border-teal-200 dark:border-teal-800">
+            <div className="text-center space-y-4">
+              <div className="text-4xl">🤝</div>
+              <h3 className="text-lg font-bold text-slate-800 dark:text-white">
+                Friend Request
+              </h3>
+              <p className="text-slate-500 dark:text-slate-400 text-sm">
+                <strong>{incomingFriendRequest.fromName || 'Someone'}</strong> wants to be your friend.
+              </p>
+              <div className="flex gap-3 pt-2">
+                <button
+                  onClick={() => rejectFriendRequest(incomingFriendRequest.fromId)}
+                  className="flex-1 py-2.5 border border-slate-200 dark:border-slate-600 rounded-xl text-slate-600 dark:text-slate-300 text-sm hover:bg-slate-50 dark:hover:bg-slate-700 transition-all"
+                >
+                  Decline
+                </button>
+                <button
+                  onClick={() => acceptFriendRequest(incomingFriendRequest.fromId)}
+                  className="flex-1 py-2.5 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-sm font-semibold transition-all"
+                >
+                  Accept 🎉
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* ADDED: Pending Match Request Status Banner */}
       {pendingMatchRequest && (
         <div className="fixed top-4 right-4 z-99 bg-white dark:bg-slate-800 rounded-xl p-4 shadow-xl max-w-xs border border-violet-200 dark:border-violet-700">
@@ -799,6 +920,7 @@ const AppContent = () => {
               onFriendRequest={handleFriendRequest}
               onInitiateCall={initiateCall}
               onExit={handleExitChat}
+              onLeaveSafely={handleLeaveSafely}
             />
           )}
 
@@ -809,6 +931,7 @@ const AppContent = () => {
               friendships={friendships}
               onlineUsers={onlineUsers}
               onSelectPeer={handleSelectPeer}
+              onChatWithFriend={handleFriendChatRequest}
               incomingRequests={incomingRequests}
               onAcceptRequest={acceptFriendRequest}
               onRejectRequest={rejectFriendRequest}

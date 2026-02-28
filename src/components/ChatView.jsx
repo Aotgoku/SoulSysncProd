@@ -12,7 +12,8 @@ const ChatView = ({
   friendships,
   onFriendRequest,
   onInitiateCall,
-  onExit
+  onExit,
+  onLeaveSafely,
 }) => {
   const { user } = useAuth();
   const [messages, setMessages] = useState([]);
@@ -21,6 +22,8 @@ const ChatView = ({
   const [showBlockModal, setShowBlockModal] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  // ADDED: Peer-left notification state
+  const [peerLeft, setPeerLeft] = useState(false);
   const messagesEndRef = useRef(null);
 
   const scrollToBottom = () => {
@@ -77,6 +80,26 @@ const ChatView = ({
       console.error('Failed to mark messages as read:', err);
     });
   }, [messages, user?.id, selectedPeer?.id]);
+
+  // ADDED: Listen for peer leaving the session
+  useEffect(() => {
+    if (!user?.id || !selectedPeer?.id) return;
+    const chatId = getChatId(user.id, selectedPeer.id);
+    const metaRef = ref(db, `conversations/${chatId}/meta`);
+    const unsub = onValue(metaRef, (snap) => {
+      if (!snap.exists()) return;
+      const meta = snap.val();
+      // Only react if the OTHER person left (not us)
+      if (meta.peerLeft && meta.leftBy !== user.id) {
+        setPeerLeft(true);
+        // Auto-exit after 4 seconds so user can read the notice
+        setTimeout(() => {
+          onExit();
+        }, 4000);
+      }
+    });
+    return () => unsub();
+  }, [user?.id, selectedPeer?.id]);
 
   const sendMessage = async () => {
     if (!newMessage.trim() || !selectedPeer) return;
@@ -196,7 +219,7 @@ const ChatView = ({
 
           {/* Leave Safely */}
           <button 
-            onClick={onExit} 
+            onClick={onLeaveSafely || onExit} 
             className="flex items-center space-x-1 md:space-x-2 px-2 py-2 md:px-4 bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400 rounded-xl font-bold text-[10px] uppercase hover:bg-rose-100 dark:hover:bg-rose-900/50 transition-colors"
             title="Exit chat"
           >
@@ -241,6 +264,21 @@ const ChatView = ({
             🛡️ Safe & Supportive Peer Session
           </div>
         </div>
+
+        {/* ADDED: Peer-left notification banner */}
+        {peerLeft && (
+          <div className="flex flex-col items-center py-6">
+            <div className="bg-rose-50 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-800 rounded-2xl px-6 py-5 text-center max-w-xs shadow-sm">
+              <p className="text-3xl mb-2">👋</p>
+              <p className="font-bold text-rose-700 dark:text-rose-300 text-sm">
+                {selectedPeer.name} has left the session
+              </p>
+              <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">
+                Returning to dashboard in a moment…
+              </p>
+            </div>
+          </div>
+        )}
 
         {/* Messages */}
         {messages
