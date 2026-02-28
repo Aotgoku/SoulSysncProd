@@ -421,6 +421,11 @@ const AppContent = () => {
     // FIXED: Clean up the incoming request from our own node now that we've handled it
     await remove(ref(db, `matchRequests/${user.id}/${request.fromUid}`));
 
+    // FIXED: Clear any stale peer-left meta from a previous session with this peer
+    //         so the new chat doesn't immediately trigger a flash-exit on the other side
+    const chatId = getChatId(user.id, request.fromUid);
+    remove(ref(db, `conversations/${chatId}/meta`)).catch(() => {});
+
     // ADDED: Track match for conversations tab
     setRecentMatches(prev => [...new Set([...prev, request.fromUid])]);
 
@@ -484,25 +489,29 @@ const AppContent = () => {
   // Send friend request (from chat — one-directional)
   const handleFriendRequest = async () => {
     if (!selectedPeer || !user) return;
-    
+
     // Already friends?
     if (friendships[selectedPeer.id]) {
       toast.info("You're already friends!");
       return;
     }
-    
-    const myId = user.id;
+
+    const myId  = user.id;
     const peerId = selectedPeer.id;
-    
-    // Write to THEIR incoming requests
-    await set(ref(db, `friendRequests/${peerId}/${myId}`), {
-      fromName: user.name,
-      fromAvatar: user.avatar,
-      timestamp: Date.now(),
-      status: 'pending'
-    });
-    
-    toast.success("Friend request sent!");
+
+    try {
+      // Write to THEIR incoming requests
+      await set(ref(db, `friendRequests/${peerId}/${myId}`), {
+        fromName:   user.name   || 'Anonymous',
+        fromAvatar: user.avatar || null, // guard undefined
+        timestamp:  Date.now(),
+        status:     'pending',
+      });
+      toast.success('Friend request sent! 💜');
+    } catch (err) {
+      console.error('Friend request error:', err);
+      toast.error('Could not send friend request. Please try again.');
+    }
   };
 
   // Accept a friend request
@@ -582,13 +591,21 @@ const AppContent = () => {
       try {
         await set(ref(db, `conversations/${chatId}/meta`), {
           peerLeft: true,
-          leftBy: user.id,
-          leftAt: Date.now(),
+          leftBy:   user.id,
+          leftAt:   Date.now(),
         });
       } catch (err) {
         console.error('Failed to write peer-left notification:', err);
       }
+      // Remove peer from Conversations so neither can re-contact unless friends
+      setRecentMatches(prev => prev.filter(id => id !== selectedPeer.id));
     }
+    handleExitChat();
+  };
+
+  // ADDED: Called from ChatView when the OTHER peer leaves — cleans local state then exits
+  const handlePeerLeft = (peerId) => {
+    setRecentMatches(prev => prev.filter(id => id !== peerId));
     handleExitChat();
   };
 
@@ -921,6 +938,7 @@ const AppContent = () => {
               onInitiateCall={initiateCall}
               onExit={handleExitChat}
               onLeaveSafely={handleLeaveSafely}
+              onPeerLeft={handlePeerLeft}
             />
           )}
 

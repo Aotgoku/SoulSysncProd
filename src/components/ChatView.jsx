@@ -14,6 +14,7 @@ const ChatView = ({
   onInitiateCall,
   onExit,
   onLeaveSafely,
+  onPeerLeft,   // FIXED: called when OTHER peer leaves — distinct from our own leave
 }) => {
   const { user } = useAuth();
   const [messages, setMessages] = useState([]);
@@ -25,6 +26,12 @@ const ChatView = ({
   // ADDED: Peer-left notification state
   const [peerLeft, setPeerLeft] = useState(false);
   const messagesEndRef = useRef(null);
+  // FIXED: stable ref so the peer-left setTimeout always calls the latest exit handler
+  const exitHandlerRef = useRef(null);
+  exitHandlerRef.current = () => {
+    if (onPeerLeft) onPeerLeft(selectedPeer?.id);
+    else if (onExit)  onExit();
+  };
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -45,6 +52,7 @@ const ChatView = ({
       const data = snapshot.val();
       if (data) {
         const chatMsgs = Object.entries(data)
+          .filter(([key]) => key !== 'meta') // FIXED: exclude the peer-left meta node from messages
           .map(([key, val]) => ({ key, ...val }))
           .sort((a, b) => a.unixTime - b.unixTime);
         setMessages(chatMsgs);
@@ -89,17 +97,20 @@ const ChatView = ({
     const unsub = onValue(metaRef, (snap) => {
       if (!snap.exists()) return;
       const meta = snap.val();
-      // Only react if the OTHER person left (not us)
-      if (meta.peerLeft && meta.leftBy !== user.id) {
-        setPeerLeft(true);
-        // Auto-exit after 4 seconds so user can read the notice
-        setTimeout(() => {
-          onExit();
-        }, 4000);
-      }
+      // FIXED: Only react if the OTHER person left (not us)
+      if (!meta.peerLeft || meta.leftBy === user.id) return;
+      // FIXED: Ignore stale meta from previous sessions (older than 5 minutes)
+      const ageMs = Date.now() - (meta.leftAt || 0);
+      if (ageMs > 5 * 60 * 1000) return;
+      // Show banner and auto-exit after 6 seconds
+      setPeerLeft(true);
+      const timer = setTimeout(() => {
+        exitHandlerRef.current?.(); // FIXED: always calls latest handler, avoids stale closure
+      }, 6000); // FIXED: 6 seconds instead of 4
+      return () => clearTimeout(timer); // cleanup if component unmounts before timer fires
     });
     return () => unsub();
-  }, [user?.id, selectedPeer?.id]);
+  }, [user?.id, selectedPeer?.id]); // exitHandlerRef is a ref, intentionally omitted
 
   const sendMessage = async () => {
     if (!newMessage.trim() || !selectedPeer) return;
