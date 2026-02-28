@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react'; // FIXED: added useRef for matchExpiryTimerRef
 import { ref, onValue, set, remove, get } from 'firebase/database';
 import { db } from './firebase';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
@@ -58,6 +58,8 @@ const AppContent = () => {
   // ADDED: Match request flow states
   const [pendingMatchRequest, setPendingMatchRequest] = useState(null);
   const [incomingMatchRequest, setIncomingMatchRequest] = useState(null);
+  // FIXED: Ref to hold expiry timer so we can clear it on cancel/accept/decline
+  const matchExpiryTimerRef = useRef(null);
 
   // Listen for online users
   useEffect(() => {
@@ -152,12 +154,30 @@ const AppContent = () => {
   useEffect(() => {
     if (!user?.id) return;
     const requestRef = ref(db, `matchRequests/${user.id}`);
-    const unsub = onValue(requestRef, (snap) => {
+    const unsub = onValue(requestRef, async (snap) => { // FIXED: async callback for declined cleanup
       if (!snap.exists()) return;
       const requests = snap.val();
+      const entries  = Object.entries(requests);
+
+      // FIXED: Check if our sent request was DECLINED — clear banner immediately
+      const declinedEntry = entries.find(
+        ([_, r]) => r.status === 'declined' && pendingMatchRequest
+      );
+      if (declinedEntry) {
+        // FIXED: Clear expiry timer when decline is received
+        if (matchExpiryTimerRef.current) {
+          clearTimeout(matchExpiryTimerRef.current);
+          matchExpiryTimerRef.current = null;
+        }
+        setPendingMatchRequest(null);
+        // FIXED: Clean up declined entry from Firebase
+        await remove(ref(db, `matchRequests/${user.id}/${declinedEntry[0]}`));
+        toast('Your request was declined. Try someone else 💙', { icon: '👋' });
+        return;
+      }
 
       // Check for a pending incoming request (someone wants to match with us)
-      const pending = Object.entries(requests).find(
+      const pending = entries.find(
         ([_, r]) => r.status === 'pending' && r.fromUid !== user.id
       );
       if (pending) {
@@ -166,10 +186,15 @@ const AppContent = () => {
       }
 
       // Check if a request WE sent has been accepted
-      const accepted = Object.entries(requests).find(
+      const accepted = entries.find(
         ([_, r]) => r.status === 'accepted' && r.fromUid !== user.id
       );
       if (accepted) {
+        // FIXED: Clear expiry timer when accepted
+        if (matchExpiryTimerRef.current) {
+          clearTimeout(matchExpiryTimerRef.current);
+          matchExpiryTimerRef.current = null;
+        }
         const peerId = accepted[1].fromUid;
         const peerName = accepted[1].fromName || 'Peer';
         setRecentMatches(prev => [...new Set([...prev, peerId])]);
@@ -183,7 +208,7 @@ const AppContent = () => {
       }
     });
     return () => unsub();
-  }, [user?.id]);
+  }, [user?.id, pendingMatchRequest]); // FIXED: pendingMatchRequest in dep so declined detection works
 
   // REPLACED: findMatch — mode='smart' runs 3-tier fallback (NLP→Interest→Available)
   //                         mode='random' picks any online user purely randomly
@@ -271,6 +296,23 @@ const AppContent = () => {
       return;
     }
 
+    // FIXED: Check for mutual match — if chosen peer already sent US a pending request, auto-accept
+    const theirRequestSnap = await get(ref(db, `matchRequests/${user.id}/${chosenUser.id}`));
+    if (theirRequestSnap.exists()) {
+      const theirRequest = theirRequestSnap.val();
+      if (theirRequest.status === 'pending') {
+        // FIXED: They already want to connect with us — auto accept instead of sending duplicate
+        toast.success('Mutual match! Connecting you both 💜');
+        await acceptMatchRequest({
+          fromUid:     chosenUser.id,
+          fromName:    chosenUser.name || 'Anonymous',
+          matchReason: theirRequest.matchReason || '💜 Mutual match',
+          chatId:      getChatId(user.id, chosenUser.id),
+        });
+        return;
+      }
+    }
+
     // ── SEND MATCH REQUEST (same for both modes) ─────────────────────────────
     const requestData = {
       fromUid:     user.id,
@@ -290,6 +332,18 @@ const AppContent = () => {
       );
       setPendingMatchRequest({ ...requestData, peerName: chosenUser.name || 'Anonymous' });
       toast.success('Match request sent! Waiting for them... 💌');
+      // FIXED: Auto-expire request after 60 seconds if peer goes offline with no response
+      const expiryTimer = setTimeout(async () => {
+        setPendingMatchRequest(prev => {
+          if (prev && prev.toUid === chosenUser.id) {
+            remove(ref(db, `matchRequests/${chosenUser.id}/${user.id}`)).catch(console.error);
+            toast('No response received. Try again? 💙', { icon: '⏱️' });
+            return null; // FIXED: clear banner
+          }
+          return prev; // already cleared by accept/decline — leave it
+        });
+      }, 60000); // FIXED: 60 seconds
+      matchExpiryTimerRef.current = expiryTimer; // FIXED: store so cancel/accept/decline can clear it
     } catch (err) {
       console.error('Request send error:', err);
       toast.error('Failed to send request. Please retry.');
@@ -299,6 +353,11 @@ const AppContent = () => {
   // ADDED: Cancel a pending match request (removes from Firebase)
   const cancelMatchRequest = async () => {
     if (!pendingMatchRequest || !user?.id) return;
+    // FIXED: Clear expiry timer when request is cancelled by the user
+    if (matchExpiryTimerRef.current) {
+      clearTimeout(matchExpiryTimerRef.current);
+      matchExpiryTimerRef.current = null;
+    }
     try {
       await remove(ref(db, `matchRequests/${pendingMatchRequest.toUid}/${user.id}`));
       setPendingMatchRequest(null);
@@ -311,6 +370,11 @@ const AppContent = () => {
 
   // ADDED: Accept incoming match request
   const acceptMatchRequest = async (request) => {
+    // FIXED: Clear expiry timer when request is resolved
+    if (matchExpiryTimerRef.current) {
+      clearTimeout(matchExpiryTimerRef.current);
+      matchExpiryTimerRef.current = null;
+    }
     // Update status to accepted so the sender's listener picks it up
     await set(
       ref(db, `matchRequests/${user.id}/${request.fromUid}`),
@@ -330,12 +394,29 @@ const AppContent = () => {
 
   // ADDED: Decline incoming match request
   const declineMatchRequest = async (request) => {
-    await set(
-      ref(db, `matchRequests/${user.id}/${request.fromUid}/status`),
-      'declined'
-    );
-    setIncomingMatchRequest(null);
-    toast.info("Request declined.");
+    if (!user?.id || !request?.fromUid) return;
+    // FIXED: Clear expiry timer when request is resolved
+    if (matchExpiryTimerRef.current) {
+      clearTimeout(matchExpiryTimerRef.current);
+      matchExpiryTimerRef.current = null;
+    }
+    try {
+      // FIXED: Mark as declined in our own node
+      await set(
+        ref(db, `matchRequests/${user.id}/${request.fromUid}/status`),
+        'declined'
+      );
+      // FIXED: Write decline back to SENDER's node so their listener fires and banner clears
+      await set(
+        ref(db, `matchRequests/${request.fromUid}/${user.id}/status`),
+        'declined'
+      );
+      setIncomingMatchRequest(null);
+      toast('Request declined.', { icon: '👋' });
+    } catch (err) {
+      console.error('Decline error:', err);
+      toast.error('Something went wrong. Try again.');
+    }
   };
 
   // Start matching process with animation (then run actual match)
