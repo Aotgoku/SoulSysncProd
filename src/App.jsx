@@ -375,11 +375,15 @@ const AppContent = () => {
       clearTimeout(matchExpiryTimerRef.current);
       matchExpiryTimerRef.current = null;
     }
-    // Update status to accepted so the sender's listener picks it up
+    // FIXED: Write accepted status to SENDER's node (request.fromUid), NOT our own node.
+    // Sender (User 2) listens to matchRequests/${user2.id} — so we must write there.
+    // Previous code wrote to matchRequests/${user.id}/... which User 2 NEVER watches.
     await set(
-      ref(db, `matchRequests/${user.id}/${request.fromUid}`),
+      ref(db, `matchRequests/${request.fromUid}/${user.id}`),
       { status: 'accepted', fromUid: user.id, fromName: user.name || 'Anonymous' }
     );
+    // FIXED: Clean up the incoming request from our own node now that we've handled it
+    await remove(ref(db, `matchRequests/${user.id}/${request.fromUid}`));
 
     // ADDED: Track match for conversations tab
     setRecentMatches(prev => [...new Set([...prev, request.fromUid])]);
@@ -401,21 +405,21 @@ const AppContent = () => {
       matchExpiryTimerRef.current = null;
     }
     try {
-      // FIXED: Mark as declined in our own node
+      // FIXED: Remove the request from our own node (clean up — we've handled it)
+      await remove(ref(db, `matchRequests/${user.id}/${request.fromUid}`));
+      // FIXED: Write a full declined object to SENDER's node (not just /status leaf on a missing path).
+      // Sender (User 2) listens to matchRequests/${user2.id}, so writing here notifies them.
       await set(
-        ref(db, `matchRequests/${user.id}/${request.fromUid}/status`),
-        'declined'
-      );
-      // FIXED: Write decline back to SENDER's node so their listener fires and banner clears
-      await set(
-        ref(db, `matchRequests/${request.fromUid}/${user.id}/status`),
-        'declined'
+        ref(db, `matchRequests/${request.fromUid}/${user.id}`),
+        { status: 'declined', fromUid: user.id }
       );
       setIncomingMatchRequest(null);
       toast('Request declined.', { icon: '👋' });
     } catch (err) {
       console.error('Decline error:', err);
-      toast.error('Something went wrong. Try again.');
+      // FIXED: Still clear the modal locally even if Firebase write fails
+      setIncomingMatchRequest(null);
+      toast('Declined.', { icon: '👋' });
     }
   };
 
